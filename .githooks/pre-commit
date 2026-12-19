@@ -1,0 +1,23 @@
+#!/bin/sh
+# Blocks commits while Packages/manifest.json points a Heartwood package at a local
+# file: reference instead of the pinned git URL. Local mode only makes sense on the
+# machine that's actively editing Heartwood - committing it would break the build for
+# anyone who doesn't have a sibling Heartwood checkout at the same relative path.
+#
+# Installed by Heartwood > Package Source > Install Git Hooks.
+# Disable with: git config --unset core.hooksPath
+
+manifest=$(git show :Packages/manifest.json 2>/dev/null)
+
+if [ -z "$manifest" ]; then
+    exit 0
+fi
+
+if echo "$manifest" | grep -q '"com\.thek42\.heartwood[a-z.]*"[[:space:]]*:[[:space:]]*"file:'; then
+    echo "error: Packages/manifest.json references a Heartwood package via a local file: path." >&2
+    echo "       Run Heartwood > Package Source > Use Git Package in the Unity Editor," >&2
+    echo "       then re-stage Packages/manifest.json before committing." >&2
+    exit 1
+fi
+
+exit 0
