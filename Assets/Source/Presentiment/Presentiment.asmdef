@@ -2,7 +2,8 @@
     "name": "Presentiment",
     "rootNamespace": "Presentiment",
     "references": [
-        "Heartwood"
+        "Heartwood",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
