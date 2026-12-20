@@ -1,14 +1,14 @@
 {
   "dependencies": {
     "com.thek42.heartwood": {
-      "version": "git@github.com:theK42/heartwood.git?path=/Core#647a3e7f7e8f8dffcef439cc74b605c6f5884e57",
+      "version": "git@github.com:theK42/heartwood.git?path=/Core#11db1a96681dd2d9445dcd08dc36ded5b11e329b",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.addressables": "2.9.1",
         "com.unity.ugui": "2.0.0"
       },
-      "hash": "647a3e7f7e8f8dffcef439cc74b605c6f5884e57"
+      "hash": "11db1a96681dd2d9445dcd08dc36ded5b11e329b"
     },
     "com.unity.addressables": {
       "version": "4.2.0",
