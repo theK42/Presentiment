@@ -10,6 +10,10 @@ Shader "Presentiment/ModelLit"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_fog
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS _FORWARD_PLUS
+            #pragma multi_compile_fragment _ _LIGHT_LAYERS
+            #define PRESENTIMENT_URP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "ModelLighting.hlsl"
 
@@ -18,19 +22,21 @@ Shader "Presentiment/ModelLit"
             CBUFFER_END
 
             struct Attributes { float4 position : POSITION; float3 normal : NORMAL; };
-            struct Varyings { float4 position : SV_POSITION; float3 normal : TEXCOORD0; };
+            struct Varyings { float4 position : SV_POSITION; float3 normal : TEXCOORD0; float3 world : TEXCOORD1; float fog : TEXCOORD2; };
 
             Varyings vert(Attributes input)
             {
                 Varyings output;
                 output.position = TransformObjectToHClip(input.position.xyz);
                 output.normal = TransformObjectToWorldNormal(input.normal);
+                output.world = TransformObjectToWorld(input.position.xyz);
+                output.fog = ComputeFogFactor(output.position.z);
                 return output;
             }
 
             float4 frag(Varyings input) : SV_Target
             {
-                return float4(ShadeModel(_Color.rgb, input.normal), 1);
+                return float4(ShadeModelScene(_Color.rgb, input.normal, input.world, input.position, input.fog), 1);
             }
             ENDHLSL
         }

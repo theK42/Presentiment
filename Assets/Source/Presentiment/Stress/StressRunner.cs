@@ -30,7 +30,9 @@ namespace Presentiment
         public Approach Approach { get; private set; }
         public int Count { get; private set; }
         public bool Animate { get; private set; } = true;
+        public bool Active { get; private set; } // a demo is showing, rather than the main menu
         public FrameStats Stats { get; private set; }
+        public Camera SceneCamera => _camera;
 
         private GameObject _canvasGo;
         private readonly List<View> _views = new();
@@ -46,7 +48,12 @@ namespace Presentiment
             Application.runInBackground = true;
         }
 
-        private void Start() => Configure(Approach.RenderTexture, 9, true);
+        // Takes whichever demo is showing down again.
+        public void Stop()
+        {
+            Configure(Approach.None, 0, Animate);
+            Active = false;
+        }
 
         // How many models are actually on screen; render-texture ones load asynchronously.
         public int Loaded
@@ -64,9 +71,12 @@ namespace Presentiment
 
         public void Configure(Approach approach, int count, bool animate)
         {
+            if (TryGetComponent(out TableRunner table)) table.Clear();
+            if (TryGetComponent(out TransitionRunner transitions)) transitions.Clear();
             if (_canvasGo != null) Destroy(_canvasGo);
             _views.Clear();
 
+            Active = true;
             Approach = approach;
             Count = Mathf.Max(0, count);
             Animate = animate;
@@ -97,12 +107,13 @@ namespace Presentiment
             if (approach == Approach.CameraCanvas)
             {
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                canvas.worldCamera = _camera;
+                canvas.worldCamera = WorldRunner.CanvasCamera(_camera);
                 canvas.planeDistance = 100f;
             }
             else
             {
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = -1; // under the demo's own buttons
                 canvas.additionalShaderChannels |= AdditionalCanvasShaderChannels.Normal;
             }
 

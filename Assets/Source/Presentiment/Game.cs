@@ -18,7 +18,7 @@ namespace Presentiment
 
         public override Task StartAsync(CancellationToken ct)
         {
-            // Game startup goes here.
+            DemoFlow.Install();
             return Task.CompletedTask;
         }
     }

@@ -15,8 +15,20 @@ MonoBehaviour:
   m_GroupName: Default Local Group
   m_GUID: 8340034022d2cda45b210c42599d12f6
   m_SerializeEntries:
+  - m_GUID: 136b617cea31e784b8bffa1cd9327f32
+    m_Address: stress-model-b
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 462e390b7ab2bb441bf8b7bb625ce135
     m_Address: stress-model
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: a86e92ec78c999a4fba3b1e225578215
+    m_Address: stress-row
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

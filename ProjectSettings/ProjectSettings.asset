@@ -162,7 +162,8 @@ PlayerSettings:
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
   bundleVersion: 0.1.0
-  preloadedAssets: []
+  preloadedAssets:
+  - {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   metroInputSource: 0
   wsaTransparentSwapchain: 0
   xboxOneDisableKinectGpuReservation: 1
@@ -881,11 +882,11 @@ PlayerSettings:
   webWasm2023: 1
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: ENABLE_RUNTIME_PIPELINE_DEV
+    Android: ENABLE_RUNTIME_PIPELINE_DEV;HEARTWOOD_CHEATS
     Server: ENABLE_RUNTIME_PIPELINE_DEV
-    Standalone: ENABLE_RUNTIME_PIPELINE_DEV
+    Standalone: ENABLE_RUNTIME_PIPELINE_DEV;HEARTWOOD_CHEATS
     WebGL: ENABLE_RUNTIME_PIPELINE_DEV
-    iPhone: ENABLE_RUNTIME_PIPELINE_DEV
+    iPhone: ENABLE_RUNTIME_PIPELINE_DEV;HEARTWOOD_CHEATS
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:
