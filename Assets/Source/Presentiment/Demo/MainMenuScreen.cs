@@ -15,17 +15,28 @@ namespace Presentiment
             root.gameObject.AddComponent<Image>().color = new Color(0.10f, 0.11f, 0.15f);
 
             var middle = new Vector2(0.5f, 0.5f);
-            var box = new Vector2(600f, 140f);
-            DemoUI.Text(root, "Title", 90f, middle, new Vector2(0f, 300f), new Vector2(900f, 140f)).text =
+            var box = new Vector2(600f, 115f);
+            DemoUI.Text(root, "Title", 90f, middle, new Vector2(0f, 400f), new Vector2(900f, 140f)).text =
                 "Presentiment";
-            DemoUI.AddButton(root, "Model grid", middle, new Vector2(0f, 150f), box,
+            DemoUI.AddButton(root, "Model grid", middle, new Vector2(0f, 260f), box,
                 () => DemoControls.Grid());
-            DemoUI.AddButton(root, "Scrolling table", middle, new Vector2(0f, 0f), box,
+            DemoUI.AddButton(root, "Scrolling table", middle, new Vector2(0f, 130f), box,
                 () => DemoControls.Table());
-            DemoUI.AddButton(root, "Transitions", middle, new Vector2(0f, -150f), box,
+            DemoUI.AddButton(root, "Transitions", middle, new Vector2(0f, 0f), box,
                 () => DemoControls.Transitions());
+            var half = new Vector2(500f, 115f);
+            DemoUI.AddButton(root, "Blur", middle, new Vector2(-265f, -130f), half,
+                () => DemoControls.Blur());
+            DemoUI.AddButton(root, "Depth of field", middle, new Vector2(265f, -130f), half,
+                () => DemoControls.Lens(LensEffect.DepthOfField));
+            DemoUI.AddButton(root, "Tilt shift", middle, new Vector2(-265f, -260f), half,
+                () => DemoControls.Lens(LensEffect.TiltShift));
+            DemoUI.AddButton(root, "Fake tilt shift", middle, new Vector2(265f, -260f), half,
+                () => DemoControls.Lens(LensEffect.FakeTiltShift));
+            DemoUI.AddButton(root, "Bokeh lights", middle, new Vector2(CheatAccess.Available ? -265f : 0f, -390f), half,
+                DemoControls.Bokeh);
             if (CheatAccess.Available)
-                DemoUI.AddButton(root, "Cheats", middle, new Vector2(0f, -300f), box, CheatAccess.Open);
+                DemoUI.AddButton(root, "Cheats", middle, new Vector2(265f, -390f), half, CheatAccess.Open);
             return root.gameObject;
         }
     }

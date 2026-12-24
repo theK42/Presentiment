@@ -19,6 +19,7 @@ namespace Presentiment
         private readonly Dictionary<Color, Material> _byColor = new();
         private Material _source;
         private GameObject _mask;
+        private Mesh _glow;
         private float _fieldOfView, _maskedFieldOfView;
 
         public static TransitionWorld Build(int index, Material source, int objects, int fillLayers, Material fill)
@@ -36,6 +37,135 @@ namespace Presentiment
             Camera.transform.LookAt(_center);
             for (var i = 0; i < _floaters.Count; i++)
                 _floaters[i].position = _anchors[i] + Vector3.up * (Mathf.Sin(time * 0.9f + i) * 0.8f);
+        }
+
+        // Everything as it is at a time, for a sequence made within one frame.
+        public void Pose(float time, int index)
+        {
+            Update(time, index);
+            foreach (var spin in Root.GetComponentsInChildren<Spin>()) spin.PoseAt(time);
+        }
+
+        // Watch from somewhere else: how far away, how high, and the vertical field of view.
+        public void View(float radius, float height, float fieldOfView)
+        {
+            _radius = radius;
+            _height = height;
+            Camera.fieldOfView = fieldOfView;
+        }
+
+        // From the camera to what it looks at.
+        public float Distance => Vector3.Distance(Camera.transform.position, _center);
+
+        // Panes and balls of glass among the shapes, and soft glowing particles in the air. Returns their
+        // materials, which the caller may change but this destroys.
+        public Material[] AddTransparent(Material source, int glass, int particles, int index)
+        {
+            var random = new System.Random(index + 31);
+            float Range(float min, float max) => min + (float)random.NextDouble() * (max - min);
+            Vector3 Spot(float low, float high)
+            {
+                var angle = Range(0f, Mathf.PI * 2f);
+                var distance = Range(4f, 26f);
+                return Root.position + new Vector3(Mathf.Cos(angle) * distance, Range(low, high), Mathf.Sin(angle) * distance);
+            }
+
+            var tints = new[] { new Color(0.6f, 0.85f, 1f, 0.35f), new Color(1f, 0.6f, 0.75f, 0.35f), new Color(0.7f, 1f, 0.75f, 0.35f) };
+            var materials = new Material[tints.Length + 1];
+            for (var i = 0; i < tints.Length; i++) _materials.Add(materials[i] = new Material(source) { color = tints[i] });
+            for (var i = 0; i < glass; i++)
+            {
+                var ball = i % 3 == 2;
+                var go = GameObject.CreatePrimitive(ball ? PrimitiveType.Sphere : PrimitiveType.Cube);
+                Object.Destroy(go.GetComponent<Collider>());
+                go.name = "Glass";
+                go.transform.SetParent(Root, true);
+                var size = Range(2f, 4f);
+                go.transform.position = Spot(0f, 0f) + Vector3.up * (0.5f * size + 0.1f);
+                go.transform.rotation = Quaternion.Euler(0f, Range(0f, 360f), 0f);
+                go.transform.localScale = ball ? Vector3.one * size : new Vector3(size * 1.3f, size, 0.08f);
+                go.GetComponent<MeshRenderer>().sharedMaterial = materials[i % tints.Length];
+            }
+
+            var glow = materials[tints.Length] = new Material(source) { color = Color.white };
+            glow.SetFloat("_Particle", 1f);
+            _materials.Add(glow);
+            if (particles <= 0) return materials;
+
+            // One mesh of quads, which the shader turns to the camera.
+            var positions = new Vector3[particles * 4];
+            var uvs = new Vector3[particles * 4];
+            var colors = new Color[particles * 4];
+            var triangles = new int[particles * 6];
+            for (var i = 0; i < particles; i++)
+            {
+                var spot = Spot(0.5f, 9f) - Root.position;
+                var size = Range(0.06f, 0.16f);
+                var color = Color.HSVToRGB(Range(0.05f, 0.16f), Range(0.2f, 0.7f), 0.9f);
+                for (var k = 0; k < 4; k++)
+                {
+                    positions[4 * i + k] = spot;
+                    uvs[4 * i + k] = new Vector3(k & 1, k >> 1, size);
+                    colors[4 * i + k] = color.linear;
+                }
+
+                var t = new[] { 0, 1, 2, 2, 1, 3 };
+                for (var k = 0; k < 6; k++) triangles[6 * i + k] = 4 * i + t[k];
+            }
+
+            _glow = new Mesh { name = "Particles", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, vertices = positions, colors = colors, triangles = triangles };
+            _glow.SetUVs(0, uvs);
+            _glow.bounds = new Bounds(Vector3.zero, Vector3.one * 80f);
+            var air = new GameObject("Particles", typeof(MeshFilter), typeof(MeshRenderer));
+            air.transform.SetParent(Root, false);
+            air.GetComponent<MeshFilter>().sharedMesh = _glow;
+            var renderer = air.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = glow;
+            renderer.sortingOrder = 1; // after the glass: they add light, so it matters little
+            return materials;
+        }
+
+        // Strings of warm lights, and as many again of all colours on their own in the air. The caller disposes of them.
+        public LensLights AddLights(Material material, int count, int index)
+        {
+            var random = new System.Random(index + 53);
+            float Range(float min, float max) => min + (float)random.NextDouble() * (max - min);
+            Vector3 Spot(float near, float far, float low, float high)
+            {
+                var angle = Range(0f, Mathf.PI * 2f);
+                var distance = Range(near, far);
+                return new Vector3(Mathf.Cos(angle) * distance, Range(low, high), Mathf.Sin(angle) * distance);
+            }
+
+            const int perString = 15;
+            var lights = new Vector4[count];
+            var colors = new Color[count];
+            Vector3 from = default, to = default;
+            for (var i = 0; i < count; i++)
+            {
+                Vector3 spot;
+                if (i < count / 2)
+                {
+                    var along = i % perString / (perString - 1f);
+                    if (i % perString == 0)
+                    {
+                        from = Spot(5f, 26f, 5f, 8f);
+                        to = from + Quaternion.Euler(0f, Range(0f, 360f), 0f) * new Vector3(Range(9f, 14f), Range(-1f, 1f), 0f);
+                    }
+
+                    spot = Vector3.Lerp(from, to, along) + Vector3.down * (6f * along * (1f - along));
+                    colors[i] = Color.HSVToRGB(Range(0.07f, 0.12f), Range(0.45f, 0.65f), 1f);
+                }
+                else
+                {
+                    spot = Spot(3f, 38f, 0.6f, 10f);
+                    colors[i] = Color.HSVToRGB(Range(0f, 1f), Range(0.3f, 0.8f), 1f);
+                }
+
+                lights[i] = new Vector4(spot.x, spot.y, spot.z, Range(0.03f, 0.06f));
+            }
+
+            return new LensLights(Root, material, lights, colors);
         }
 
         // Bars around the viewport, just past the near plane, that write depth before anything
@@ -88,8 +218,9 @@ namespace Presentiment
 
         public void Destroy()
         {
-            Object.Destroy(Root.gameObject);
+            if (Root != null) Object.Destroy(Root.gameObject);
             foreach (var material in _materials) Object.Destroy(material);
+            if (_glow != null) Object.Destroy(_glow);
         }
 
         // Stacked full-screen layers in front of the camera: a synthetic fill-rate load that costs

@@ -71,6 +71,12 @@ namespace Presentiment
                     Add(Counters[i].Key, _recorders[i].LastValue);
         }
 
+        // For a demo's own timings; zero means not reported, as below.
+        public void Record(string key, double value)
+        {
+            if (_skip == 0) AddIfReported(key, value);
+        }
+
         private void AddIfReported(string key, double value)
         {
             if (value > 0 && value < 10000) Add(key, value);

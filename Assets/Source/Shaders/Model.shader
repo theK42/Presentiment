@@ -20,7 +20,7 @@ Shader "Presentiment/Model"
         Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
         Pass
         {
-            Blend [_SrcBlend] [_DstBlend], One OneMinusSrcAlpha
+            Blend [_SrcBlend] [_DstBlend], One [_DstBlend]
             ZWrite On
             HLSLPROGRAM
             #pragma vertex vert
@@ -48,6 +48,7 @@ Shader "Presentiment/Model"
             float4 _ModelUiLightDir;       // xyz: towards the UI's light, world space
             float4 _ModelUiLightColor;
             float4 _ModelUiAmbient;        // a > 0.5: the three UI values have been set
+            float4 _ModelLensDepth;        // z > 0.5: write depth to alpha, raw * x - y; see LensPlane
 
             struct Attributes { float4 position : POSITION; float3 normal : NORMAL; };
             struct Varyings
@@ -101,6 +102,14 @@ Shader "Presentiment/Model"
                 alpha = ViewportMaskAlpha(screenUV, _MaskRect, _MaskSize, _MaskTex) * CellAlpha(screenUV);
                 clip(alpha - 1.0 / 255);
             #endif
+                if (_ModelLensDepth.z > 0.5)
+                {
+                    float raw = input.position.z;
+                #if !UNITY_REVERSED_Z
+                    raw = 1 - raw;
+                #endif
+                    alpha = saturate(raw * _ModelLensDepth.x - _ModelLensDepth.y);
+                }
                 return float4(Shade(_Color.rgb, normalize(input.normal), input.depth), alpha);
             }
             ENDHLSL

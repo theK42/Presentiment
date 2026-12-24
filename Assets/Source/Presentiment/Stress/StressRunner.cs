@@ -73,6 +73,8 @@ namespace Presentiment
         {
             if (TryGetComponent(out TableRunner table)) table.Clear();
             if (TryGetComponent(out TransitionRunner transitions)) transitions.Clear();
+            if (TryGetComponent(out BlurRunner blur)) blur.Clear();
+            if (TryGetComponent(out LensRunner lens)) lens.Clear();
             if (_canvasGo != null) Destroy(_canvasGo);
             _views.Clear();
 

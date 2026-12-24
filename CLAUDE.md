@@ -38,7 +38,7 @@ it that includes `ViewportMask.hlsl`. TextMeshPro has no such shader yet.
 
 ## On-device controls and cheats
 
-The app starts at a main menu (Model grid, Scrolling table, Transitions, Cheats); a demo shows a HUD with Back,
+The app starts at a main menu (Model grid, Scrolling table, Transitions, Blur, Depth of field, Tilt shift, Fake tilt shift, Bokeh lights, Cheats); a demo shows a HUD with Back,
 a button that cycles the approach, Cheats and a statistics readout. Everything else is a cheat
 (`Assets/Source/Presentiment.Cheats`), from Heartwood's cheat menu: it opens from the Cheats
 buttons, the Editor toolbar's Cheats button, or by turning a device face down for 0.5 s. All of it
@@ -80,3 +80,96 @@ Kinds: Crossfade, FadeToBlack, IrisToBlack, IrisReveal, Wipe. `--letterbox 2.4` 
 (`--letterbox_mode Viewport|Bars|Mask`, default Mask: shrink the camera viewport, cover with UI, or draw depth-writing bars first). Cameras here
 are stripped by `LeanCamera` (`--lean`); the default renderer's SSAO taxes even empty cameras. Clicking in the Game view changes
 what is playing, so leave it alone while measuring.
+
+## Blur
+
+A 3D world blurred behind UI (`Assets/Source/Presentiment/Blur`), either all of it behind a popup
+(`Backdrop`) or under one frosted panel (`Panel`). Its material comes from `Rebuild Transition Assets`.
+
+    unity command presentiment.blur set --algorithm DualKawase --downsample 4 --radius 0.015
+    unity command presentiment.blur set --view Panel --world 1
+    unity command presentiment.blur set --frozen true      # blur once, then stop drawing the world
+    unity command presentiment.blur open                   # the popup's opening animation
+    unity command presentiment.blur compare --radius 0.015 # error against a full-resolution Gaussian
+    unity command presentiment.blur sweep                  # then sweep_status; also saved as a CSV
+
+`radius` is the standard deviation in screen heights for every algorithm, so equal radii are equal
+blurs; check with `compare` after touching the shader or `BlurChain`. Its `None` row is no blur at
+all: if the others aren't far below it, the comparison itself is broken.
+
+Use `blurGpuMs`, not `gpuMs`, here: with a blur running the latter misses most of the frame.
+Desktop times are too small to rank these; `megasamples` and `passes` are counted, so they carry
+over to phones. At 2340x1080 and the default radius: Kawase from a quarter-size copy (the default)
+takes 1.2M samples, Gaussian from a quarter 5.4M, textbook Kawase 11M, full-size Gaussian 258M. No
+phone has been measured yet.
+
+## Lens (depth of field, tilt shift, fake tilt shift)
+
+`LensPlane` is the one formula for how blurred a pixel is: linear in screen position and raw depth.
+Depth of field uses only depth, a tilted focus plane uses both, and the fake uses only position.
+
+    unity command presentiment.lens set --effect DepthOfField --aperture 0.25 --focus 10
+    unity command presentiment.lens set --effect TiltShift --tilt 45 --show_radius true
+    unity command presentiment.lens set --effect FakeTiltShift --focus_y 0.45 --band 0.12 --falloff 0.35
+    unity command presentiment.lens compare --save_to C:/some/folder   # errors, and pictures of them
+    unity command presentiment.lens compare_motion --frames 5 --step 0.004   # shimmer; about 2 s a frame
+
+`compare` measures against the right answer: for a real lens, the world drawn from 512 points on it.
+Add `--hold 3` to `set` to keep the world as it is at 3 seconds, to compare settings on the
+same picture, and try several times: one can hide a lot. (Don't use the time scale for that: the Editor may save 0
+to `ProjectSettings`, and then builds start frozen.) `radius` caps the blur, which a
+real lens doesn't; `percent_at_largest` says how much of the picture that affects.
+
+`compare_motion` moves the world in small steps and measures how much each method's error jitters, so
+steady softness doesn't count and a still world scores 0. `percent_flickering` is the part of the picture
+that changes by more than 1 of 255. Run both after touching these shaders, by day and night (`--world 1`):
+a better still picture can shimmer more. Look at the pictures too, as averages hide small ugly things.
+
+- Depth reaches the blur in the alpha of the world's picture, written by `Model.shader` when
+  `CameraLighting.LensDepth` is set. URP discards the depth buffer of a camera with a target texture.
+  So anything opaque drawn in that world needs a shader that does the same, and anything transparent
+  needs `LensTransparent.shader` (see below).
+- `Layered` is the default where depth matters. It draws three layers: what is behind and the blurred
+  foreground, both from a quarter-size copy, and between them what is nearly in focus, from the sharp
+  picture. A quarter-size copy can't show a blur under 2 pixels, so mixing it in there leaves halos.
+  That layer costs 9 more samples, only near its edges (`percent_edges`), and smooths them.
+  `--taps` trades cost for streaks in large blurs. `Variable` ignores depth order; it is best for the fake.
+- Never filter or average depth across an edge: halfway between near and far reads as in focus. So the
+  copy's texels hold the nearer side's depth and how much of the texel it covers, and taps go to whole
+  texels. MSAA does average it, which leaves dots, so it is 1 with depth and 4 for the fake (`--msaa`).
+- Transparent things (`--glass 24 --particles 200`, off by default) have three ways, `--transparency`:
+  `Behind` does nothing, so they get the blur of what is behind them and particles in front of the sky
+  vanish. `Nearest` (the default) has glass overwrite the depth: nearly free and usually as good as
+  `Layer`, but what is seen through glass that is in focus is wrongly sharp. `Layer` draws and blurs
+  glass apart, for about three times the samples; where panes overlap the nearest decides for all.
+- In the last two, soft particles blur themselves: a blurred Gaussian is a wider, dimmer one, so the
+  vertex shader makes it so. No taps and practically exact, but only for Gaussian sprites that add light.
+- What a blurred foreground hides is guessed from what is next to it, which can look blocky where something
+  bright and in focus is half hidden.
+- `blur sweep` measures these too. `blurGpuMs` leaves out the final blend, which happens as the UI
+  draws (`composite_samples_per_pixel`, where 1 is free). With depth, counted costs are upper bounds.
+
+### Bokeh lights
+
+Small bright lights (`LensLights.cs`, `LensLight.shader`) work with every lens effect and every method but `None`.
+
+    unity command presentiment.lens set --bokeh true                          # the demo: lights at night
+    unity command presentiment.lens set --bokeh true --blades 6 --lights 500 --focus_pull false
+    unity command presentiment.lens set --effect TiltShift --world 1 --lights 150
+    unity command presentiment.lens compare_lights --save_to C:/some/folder   # the lights alone, against a real lens
+    unity command presentiment.blur sweep --only lights                       # their cost
+
+- Nothing is blurred: each light is a quad with the lens's shape on it (round, or `--blades` 3 to 12), as wide as
+  its blur and dimmer to match. A uniform lens twice as wide as a Gaussian one's deviation blurs as much, so
+  lights and world agree. The world itself still has a Gaussian blur, not discs.
+- Cost is the pixels covered (`light_megapixels`), so it grows with the number of lights and the square of the
+  aperture. It does not grow with `radius`' cap, which lights ignore.
+  At 2340x1080 on a 2080 Ti, added to 0.136 ms without lights: 150 take 0.03 ms (up to 4M samples), 500 take 0.08
+  (24M), 1500 take 0.27 (71M), and 500 with `--looks 0` 0.045 (2M). No phone has been measured.
+- They are drawn after the world and read its depth from the picture's alpha. A light's pixel at some offset came
+  through one point of the lens, so `--looks` places along that way are searched for what hides it. 0 tests only
+  the pixel's own depth, which cuts discs along the sharp edge of blurred things. Over 6 gains nothing. What is
+  itself hidden in the sharp picture has to be guessed, so along the edges of near things there can be a sliver of light
+  too many or too few. How bad varies a lot: check several times with `--hold`.
+- Lights are for small things brighter than white. A large bright surface gets no disc shape this way.
+- They go to the particles' texture (8 bits a channel), so overlapping lights clip there, before the world is added.

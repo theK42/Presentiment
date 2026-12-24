@@ -26,13 +26,24 @@ namespace Presentiment
 
             var transitions = DemoControls.TransitionsShowing ? TransitionRunner.Instance : null;
             var table = DemoControls.TableShowing ? TableRunner.Instance : null;
-            _approach.text = transitions != null
+            var blur = DemoControls.BlurShowing ? BlurRunner.Instance : null;
+            var lens = DemoControls.LensShowing ? LensRunner.Instance : null;
+            _approach.text = lens != null
+                ? lens.Settings.Method.ToString()
+                : blur != null
+                ? blur.Settings.Algorithm.ToString()
+                : transitions != null
                 ? transitions.Kind.ToString()
                 : (table != null ? table.Approach : grid.Approach).ToString();
             if (!DemoHudScreen.ShowReadout) return;
 
             var stats = grid.Stats.Snapshot();
-            var what = transitions != null
+            var what = lens != null
+                ? $"{lens.Settings.Effect}, {lens.Cost.Passes} passes, {lens.Cost.Samples / 1e6:0.0}M samples" +
+                  (lens.Settings.Lights > 0 ? $", lights {lens.LightCost.Pixels / 1e6:0.0}M pixels" : "")
+                : blur != null
+                ? $"{blur.Settings.View}, " + (blur.Settings.Frozen ? "frozen" : $"{blur.Cost.Passes} passes, {blur.Cost.Samples / 1e6:0.0}M samples")
+                : transitions != null
                 ? $"{transitions.CamerasDrawing} world{(transitions.CamerasDrawing == 1 ? "" : "s")} drawing, {transitions.State}"
                 : table != null
                 ? $"{table.Rows} rows, {table.Mask} mask"

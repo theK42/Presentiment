@@ -16,6 +16,9 @@ namespace Presentiment
             if (Animate) Pose(Time.time * 45f);
         }
 
+        // As it is at another time, until the next frame.
+        public void PoseAt(float time) => Pose(Animate ? time * 45f : 30f);
+
         private void Pose(float angle) => transform.localRotation = Quaternion.Euler(20f, angle, 0f);
     }
 }

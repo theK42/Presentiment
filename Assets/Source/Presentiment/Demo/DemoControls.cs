@@ -4,7 +4,11 @@ namespace Presentiment
     public static class DemoControls
     {
         public static bool GridShowing =>
-            StressRunner.Instance != null && StressRunner.Instance.Active && !TableShowing && !TransitionsShowing;
+            StressRunner.Instance != null && StressRunner.Instance.Active && !TableShowing && !TransitionsShowing && !BlurShowing && !LensShowing;
+
+        public static bool LensShowing => LensRunner.Instance != null && LensRunner.Instance.Showing;
+
+        public static bool BlurShowing => BlurRunner.Instance != null && BlurRunner.Instance.Showing;
 
         public static bool TransitionsShowing => TransitionRunner.Instance != null && TransitionRunner.Instance.Showing;
 
@@ -42,8 +46,44 @@ namespace Presentiment
             transitions.Begin();
         }
 
+        // A 3D world blurred behind UI, with one thing about it changed.
+        public static void Blur(System.Action<BlurSettings> change = null)
+        {
+            var blur = BlurRunner.Ensure();
+            var settings = blur.Settings.Clone();
+            change?.Invoke(settings);
+            blur.Apply(settings);
+        }
+
+        // An effect from its own defaults.
+        public static void Lens(LensEffect effect) => LensRunner.Ensure().Apply(LensSettings.For(effect));
+
+        // Lights at night, out of focus.
+        public static void Bokeh() => LensRunner.Ensure().Apply(LensSettings.Bokeh);
+
+        // A lens effect over a 3D world, with one thing about it changed.
+        public static void Lens(System.Action<LensSettings> change)
+        {
+            var lens = LensRunner.Ensure();
+            var settings = lens.Settings.Clone();
+            change?.Invoke(settings);
+            lens.Apply(settings);
+        }
+
         public static void NextApproach()
         {
+            if (LensShowing)
+            {
+                Lens(s => s.Method = (LensMethod)(((int)s.Method + 1) % 6));
+                return;
+            }
+
+            if (BlurShowing)
+            {
+                Blur(s => s.Algorithm = (BlurAlgorithm)(((int)s.Algorithm + 1) % 3));
+                return;
+            }
+
             if (TransitionsShowing)
             {
                 TransitionRunner.Instance.NextKind();

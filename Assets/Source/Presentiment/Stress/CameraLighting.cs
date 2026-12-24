@@ -15,6 +15,14 @@ namespace Presentiment
         public Color LightColor = new Color(0.75f, 0.75f, 0.75f).gamma;
         public Color Ambient = new Color(0.25f, 0.25f, 0.25f).gamma;
 
+        // For a lens blur: Presentiment/Model writes depth to alpha as this says. See LensPlane.
+        [System.NonSerialized] public Vector4 LensDepth;
+        public static readonly int LensDepthId = Shader.PropertyToID("_ModelLensDepth");
+
+        [System.NonSerialized] public Vector4 LensPlane, LensShape; // for LensTransparent.shader, which says what they are
+        private static readonly int LensPlaneId = Shader.PropertyToID("_ModelLensPlane");
+        private static readonly int LensShapeId = Shader.PropertyToID("_ModelLensShape");
+
         private Camera _camera;
         private Pass _pass;
 
@@ -45,7 +53,7 @@ namespace Presentiment
             private class Data
             {
                 public float SceneLight, Fog;
-                public Vector4 Direction, Color, Ambient;
+                public Vector4 Direction, Color, Ambient, LensDepth, LensPlane, LensShape;
             }
 
             private readonly CameraLighting _lighting;
@@ -65,6 +73,9 @@ namespace Presentiment
                 data.Color = _lighting.LightColor.linear;
                 data.Ambient = _lighting.Ambient.linear;
                 data.Ambient.w = 1f;
+                data.LensDepth = _lighting.LensDepth;
+                data.LensPlane = _lighting.LensPlane;
+                data.LensShape = _lighting.LensShape;
                 builder.AllowGlobalStateModification(true);
                 builder.AllowPassCulling(false);
                 builder.SetRenderFunc(static (Data d, UnsafeGraphContext context) =>
@@ -74,6 +85,9 @@ namespace Presentiment
                     context.cmd.SetGlobalVector(DirectionId, d.Direction);
                     context.cmd.SetGlobalVector(ColorId, d.Color);
                     context.cmd.SetGlobalVector(AmbientId, d.Ambient);
+                    context.cmd.SetGlobalVector(LensDepthId, d.LensDepth);
+                    context.cmd.SetGlobalVector(LensPlaneId, d.LensPlane);
+                    context.cmd.SetGlobalVector(LensShapeId, d.LensShape);
                 });
             }
         }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Presentiment.EditorTools
 {
-    // The materials the transition demo loads by name, kept in a Resources folder so the
+    // The materials the transition, blur and tilt shift demos load by name, kept in a Resources folder so the
     // shaders they use go into every build.
     public static class TransitionAssets
     {
@@ -18,6 +18,10 @@ namespace Presentiment.EditorTools
             Make("World", "Presentiment/Model");
             Make("Fill", "Presentiment/FillLoad");
             Make("Mask", "Presentiment/DepthMask");
+            Make("Blur", "Hidden/Presentiment/Blur");
+            Make("Lens", "Presentiment/Lens");
+            Make("LensTransparent", "Presentiment/LensTransparent");
+            Make("LensLight", "Presentiment/LensLight");
             AssetDatabase.SaveAssets();
         }
 

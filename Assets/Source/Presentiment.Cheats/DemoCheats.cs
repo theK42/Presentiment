@@ -157,6 +157,80 @@ namespace Presentiment
                 });
             }
 
+            if (DemoControls.BlurShowing)
+            {
+                var blur = BlurRunner.Instance;
+                menu.Category("Blur", b =>
+                {
+                    b.Choose("Algorithm", (BlurAlgorithm[])Enum.GetValues(typeof(BlurAlgorithm)),
+                        a => DemoControls.Blur(s => s.Algorithm = a));
+                    b.Choose("View", (BlurView[])Enum.GetValues(typeof(BlurView)),
+                        v => DemoControls.Blur(s => s.View = v));
+                    b.Choose("Radius", new[] { 0.002f, 0.005f, 0.015f, 0.04f, 0.1f },
+                        r => DemoControls.Blur(s => s.Radius = r));
+                    b.Choose("Downsample", new[] { 1, 2, 4 }, d => DemoControls.Blur(s => s.Downsample = d));
+                    b.Toggle("Frozen", () => blur.Settings.Frozen, v => DemoControls.Blur(s => s.Frozen = v));
+                    b.Cheat("Open popup", blur.Open);
+                    b.Choose("Interval", new[] { 1, 2, 3, 4 }, n => DemoControls.Blur(s => s.Interval = n));
+                    b.Choose("Scene scale", new[] { 0.25f, 0.5f, 0.75f, 1f }, z => DemoControls.Blur(s => s.SceneScale = z));
+                    b.Choose("Panel size", new[] { 0.25f, 0.5f, 0.75f, 1f }, z => DemoControls.Blur(s => s.PanelSize = z));
+                    b.Toggle("Crop to panel", () => blur.Settings.Crop, v => DemoControls.Blur(s => s.Crop = v));
+                    b.Toggle("Drift", () => blur.Settings.Drift, v => DemoControls.Blur(s => s.Drift = v));
+                    b.Toggle("Night world", () => blur.Settings.World == 1, v => DemoControls.Blur(s => s.World = v ? 1 : 0));
+                    b.Cheat("Run sweep", () => BlurSweep.Ensure().Run());
+                });
+            }
+
+            if (DemoControls.LensShowing)
+            {
+                var lens = LensRunner.Instance;
+                menu.Category("Lens", l =>
+                {
+                    l.Choose("Effect", (LensEffect[])Enum.GetValues(typeof(LensEffect)), e => DemoControls.Lens(e));
+                    l.Choose("Method", (LensMethod[])Enum.GetValues(typeof(LensMethod)),
+                        m => DemoControls.Lens(s => s.Method = m));
+                    l.Choose("Radius", new[] { 0.004f, 0.008f, 0.012f, 0.02f, 0.04f },
+                        r => DemoControls.Lens(s => s.Radius = r));
+                    if (lens.Settings.Effect == LensEffect.FakeTiltShift)
+                    {
+                        l.Choose("Focus height", new[] { 0.2f, 0.35f, 0.45f, 0.6f, 0.8f },
+                            y => DemoControls.Lens(s => s.Center = new Vector2(0.5f, y)));
+                        l.Choose("Band", new[] { 0f, 0.12f, 0.25f, 0.5f }, b => DemoControls.Lens(s => s.Band = b));
+                        l.Choose("Falloff", new[] { 0.1f, 0.2f, 0.35f, 0.7f }, f => DemoControls.Lens(s => s.Falloff = f));
+                    }
+                    else
+                    {
+                        l.Choose("Aperture", new[] { 0.1f, 0.25f, 0.5f, 0.8f, 1.5f }, a => DemoControls.Lens(s => s.Aperture = a));
+                        // 0 is the middle of the world.
+                        l.Choose("Focus distance", new[] { 0f, 6f, 10f, 20f, 30f, 45f }, f => DemoControls.Lens(s => s.Focus = f));
+                        if (lens.Settings.Effect == LensEffect.TiltShift)
+                            l.Choose("Tilt", new[] { -54f, -30f, 0f, 30f, 45f, 60f }, t => DemoControls.Lens(s => s.Tilt = t));
+                        l.Choose("Taps", new[] { 16, 32, 48, 64 }, n => DemoControls.Lens(s => s.Taps = n));
+                        l.Choose("MSAA", new[] { 1, 2, 4 }, n => DemoControls.Lens(s => s.Msaa = n));
+                    }
+
+                    l.Choose("Angle", new[] { -30f, -10f, 0f, 10f, 30f, 90f }, a => DemoControls.Lens(s => s.Angle = a));
+                    l.Choose("Saturation", new[] { 1f, 1.2f, 1.35f, 1.6f }, c => DemoControls.Lens(s => s.Saturation = c));
+                    l.Toggle("Glass", () => lens.Settings.Glass > 0, v => DemoControls.Lens(s => s.Glass = v ? 24 : 0));
+                    l.Toggle("Particles", () => lens.Settings.Particles > 0, v => DemoControls.Lens(s => s.Particles = v ? 200 : 0));
+                    l.Choose("Transparency", (LensTransparency[])Enum.GetValues(typeof(LensTransparency)),
+                        t => DemoControls.Lens(s => s.Transparency = t));
+                    l.Choose("Lights", new[] { 0, 50, 150, 500, 1500 }, n => DemoControls.Lens(s => s.Lights = n));
+                    if (lens.Settings.Lights > 0)
+                    {
+                        l.Choose("Blades", new[] { 0, 5, 6, 7, 8 }, n => DemoControls.Lens(s => s.Blades = n));
+                        l.Choose("Light brightness", new[] { 4f, 12f, 40f, 120f }, b => DemoControls.Lens(s => s.Brightness = b));
+                        l.Choose("Looks for what hides lights", new[] { 0, 2, 3, 4, 6 }, n => DemoControls.Lens(s => s.Looks = n));
+                        l.Toggle("Focus pull", () => lens.Settings.FocusPull, v => DemoControls.Lens(s => s.FocusPull = v));
+                    }
+
+                    l.Toggle("Show radius", () => lens.Settings.ShowRadius, v => DemoControls.Lens(s => s.ShowRadius = v));
+                    l.Toggle("Miniature view", () => lens.Settings.Miniature, v => DemoControls.Lens(s => s.Miniature = v));
+                    l.Toggle("Night world", () => lens.Settings.World == 1, v => DemoControls.Lens(s => s.World = v ? 1 : 0));
+                    l.Cheat("Run sweep", () => BlurSweep.Ensure().Run());
+                });
+            }
+
             if (runner.Active)
             {
                 menu.Cheat("Reset stats", runner.Stats.ResetStats);
@@ -167,6 +241,16 @@ namespace Presentiment
             if (!DemoControls.GridShowing) menu.Cheat("Show grid", () => DemoControls.Grid());
             if (!DemoControls.TableShowing) menu.Cheat("Show table", () => DemoControls.Table());
             if (!DemoControls.TransitionsShowing) menu.Cheat("Show transitions", () => DemoControls.Transitions());
+
+            if (!DemoControls.BlurShowing) menu.Cheat("Show blur", () => DemoControls.Blur());
+
+            if (!DemoControls.LensShowing)
+            {
+                menu.Cheat("Show depth of field", () => DemoControls.Lens(LensEffect.DepthOfField));
+                menu.Cheat("Show bokeh lights", DemoControls.Bokeh);
+                menu.Cheat("Show tilt shift", () => DemoControls.Lens(LensEffect.TiltShift));
+                menu.Cheat("Show fake tilt shift", () => DemoControls.Lens(LensEffect.FakeTiltShift));
+            }
 
             menu.Category("Test", test =>
             {
