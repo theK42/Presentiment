@@ -14,6 +14,7 @@ namespace Presentiment
         Realistic, // glazed pottery in a studio
         Toon,      // flat colours
         Painted,   // brush strokes, from a repainted normal map
+        Plain,     // Heartwood/Model, the shader for ordinary models, with all its maps, on the floor too
     }
 
     public enum LookShape
@@ -124,10 +125,12 @@ namespace Presentiment
             _root = new GameObject("Look");
             _root.transform.position = new Vector3(0f, 0f, 0f);
             var pot = Add("Teapot", mesh, Copy(settings.Look.ToString()));
-            pot.sharedMaterial.SetFloat(DetailId, settings.Shape == LookShape.Baked ? 1f : 0f);
+            if (settings.Look != Look.Plain) pot.sharedMaterial.SetFloat(DetailId, settings.Shape == LookShape.Baked ? 1f : 0f);
+            else if (settings.Shape != LookShape.Baked)
+                foreach (var map in new[] { "_NormalMap", "_OcclusionMap" }) pot.sharedMaterial.SetTexture(map, null);
             _pot = pot.transform;
 
-            _stage = Copy("Stage");
+            _stage = Copy(settings.Look == Look.Plain ? "PlainStage" : "Stage");
             _stage.SetFloat(LookId, (float)settings.Look);
             var (ground, shade, far) = settings.Look switch
             {

@@ -8,7 +8,7 @@ namespace Presentiment
     // only another draw of the mesh, or lines or a sketch (ModelLines).
     public static class Teapots
     {
-        public const int Looks = 3;
+        public const int Looks = 3; // the first of them; not Plain
         private const string Folder = "Teapot/";
         private static readonly int WidthId = Shader.PropertyToID("_Width");
         private static readonly int ColorMaskId = Shader.PropertyToID("_ColorMask");

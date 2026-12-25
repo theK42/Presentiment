@@ -51,7 +51,7 @@ LookVaryings LookVertex(LookAttributes input)
     output.position = TransformObjectToHClip(input.position.xyz); // see ModelFeatures
     // Not normalized here or in the fragment before use: the bake did it this way too.
     output.normal = TransformObjectToWorldNormal(input.normal);
-    output.tangent = float4(TransformObjectToWorldDir(input.tangent.xyz), input.tangent.w);
+    output.tangent = ModelTangent(input.tangent);
     output.uv = input.uv;
     output.vertexData = float2(input.color.r * 255, input.color.g);
 #ifdef _MASKED

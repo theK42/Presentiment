@@ -1,24 +1,24 @@
 {
   "dependencies": {
     "com.thek42.heartwood": {
-      "version": "git@github.com:theK42/heartwood.git?path=/Core#5d86420292453b004b32a11d4fe1fba63aab2d12",
+      "version": "git@github.com:theK42/heartwood.git?path=/Core#cd777e8346977d63e44fe15f90892a1446b6b23a",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.addressables": "2.9.1",
         "com.unity.ugui": "2.0.0"
       },
-      "hash": "5d86420292453b004b32a11d4fe1fba63aab2d12"
+      "hash": "cd777e8346977d63e44fe15f90892a1446b6b23a"
     },
     "com.thek42.heartwood.graphics": {
-      "version": "git@github.com:theK42/heartwood.git?path=/Graphics#5d86420292453b004b32a11d4fe1fba63aab2d12",
+      "version": "git@github.com:theK42/heartwood.git?path=/Graphics#cd777e8346977d63e44fe15f90892a1446b6b23a",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.thek42.heartwood": "0.2.0",
         "com.unity.render-pipelines.universal": "17.7.0"
       },
-      "hash": "5d86420292453b004b32a11d4fe1fba63aab2d12"
+      "hash": "cd777e8346977d63e44fe15f90892a1446b6b23a"
     },
     "com.unity.addressables": {
       "version": "4.2.0",

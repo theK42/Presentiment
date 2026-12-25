@@ -126,7 +126,12 @@ Shader "Presentiment/Look Stage"
             {
                 LookLight();
                 float3 normal = normalize(input.normal);
-                return float4(_Look < 0.5 ? Realistic(input, normal) : _Look < 1.5 ? Toon(input, normal) : Painted(input, normal), 1);
+                // Real branches: with ?: every pixel would work out all three.
+                float3 color;
+                UNITY_BRANCH if (_Look < 0.5) color = Realistic(input, normal);
+                else UNITY_BRANCH if (_Look < 1.5) color = Toon(input, normal);
+                else color = Painted(input, normal);
+                return float4(color, 1);
             }
             ENDHLSL
         }

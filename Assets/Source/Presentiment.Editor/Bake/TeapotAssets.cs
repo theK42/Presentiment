@@ -229,18 +229,38 @@ namespace Presentiment.EditorTools
             }
         }
 
+        [MenuItem("Presentiment/Rebuild Teapot Materials")]
         private static void Materials()
         {
             Make("Realistic", "Presentiment/Look Realistic", "Normal", "Occlusion");
             Make("Toon", "Heartwood/Toon", "Normal", "Occlusion", "_OcclusionMap");
             Make("Painted", "Presentiment/Look Painted", "PaintedNormal", "Strokes");
+            Checks();
+            Make("Plain", "Heartwood/Model", "Normal", "Occlusion", "_OcclusionMap", "Checks");
+            Make("PlainStage", "Heartwood/Model", null, null);
             Make("Stage", "Presentiment/Look Stage", null, "Ground");
             Make("ModelLines", "Presentiment/Outline Model", null, null);
             Make("Hull", "Heartwood/Outline Hull", null, null);
             Make("Lines", "Hidden/Presentiment/Outline Lines", "Normal", null);
         }
 
-        private static void Make(string name, string shaderName, string normal, string extra, string extraName = "_ExtraMap")
+        // A base color map, to try Heartwood/Model's with. It follows the texture's layout, so it is cut up at seams.
+        private static void Checks()
+        {
+            const int size = 512, squares = 16;
+            var path = $"{Folder}/Checks.png";
+            if (File.Exists(path)) return;
+            var texture = new Texture2D(size, size, TextureFormat.RGB24, false);
+            for (var y = 0; y < size; y++)
+                for (var x = 0; x < size; x++)
+                    texture.SetPixel(x, y, ((x * squares / size + y * squares / size) & 1) == 0
+                        ? new Color(0.93f, 0.86f, 0.72f) : new Color(0.20f, 0.45f, 0.62f));
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+        }
+
+        private static void Make(string name, string shaderName, string normal, string extra, string extraName = "_ExtraMap", string color = null)
         {
             var path = $"{Folder}/{name}.mat";
             var shader = Shader.Find(shaderName);
@@ -249,6 +269,12 @@ namespace Presentiment.EditorTools
             if (material == null) AssetDatabase.CreateAsset(material = new Material(shader), path);
             else material.shader = shader;
             if (normal != null) material.SetTexture("_NormalMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}/{normal}.png"));
+            if (color != null)
+            {
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}/{color}.png"));
+                material.SetColor("_Color", Color.white);
+            }
+
             if (extra != null) material.SetTexture(extraName, AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}/{extra}.png"));
             EditorUtility.SetDirty(material);
         }

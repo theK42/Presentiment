@@ -97,7 +97,7 @@ namespace Presentiment
         {
             if (LookShowing)
             {
-                Look((Look)(((int)LookRunner.Instance.Settings.Look + 1) % 3));
+                Look((Look)(((int)LookRunner.Instance.Settings.Look + 1) % 4));
                 return;
             }
 

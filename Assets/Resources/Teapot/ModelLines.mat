@@ -32,6 +32,7 @@ Material:
     - _DstBlend: 0
     - _Hand: 1
     - _Redraw: 6
+    - _Skip: 1
     - _SrcBlend: 1
     - _Taper: 0.6
     - _Teeth: 1

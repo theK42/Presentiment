@@ -185,7 +185,7 @@ Small bright lights (`LensLights.cs`, `LensLight.shader`) work with every lens e
 - Lights are for small things brighter than white. A large bright surface gets no disc shape this way.
 - They go to the particles' texture (8 bits a channel), so overlapping lights clip there, before the world is added.
 
-## Looks (realistic, toon, painted)
+## Looks (realistic, toon, painted, plain)
 
 The Utah teapot on a turntable (`Assets/Source/Presentiment/Looks`), one material per look. Its assets are in
 `Assets/Resources/Teapot`, made by `Presentiment > Rebuild Teapot Assets` from Newell's patches
@@ -193,6 +193,7 @@ The Utah teapot on a turntable (`Assets/Source/Presentiment/Looks`), one materia
 
     unity command presentiment.look set --look Toon --outline Lines --width 0.006
     unity command presentiment.look set --look Painted --shape Low     # Baked (default), Low without its maps, High
+    unity command presentiment.look set --look Plain                   # Heartwood/Model with all its maps, and its shadows
     unity command presentiment.look capture --path C:/some/file.png --width 1600 --height 900
     unity command presentiment.look compare                            # the simple model against the detailed one
     unity command presentiment.teapot build --triangles 3000           # not in Play mode; about 40 s
@@ -211,6 +212,8 @@ The Utah teapot on a turntable (`Assets/Source/Presentiment/Looks`), one materia
 - These maps are plain data (x and y in red and green), not the importer's normal map type.
 - Outlines: `Hull` is a second draw of the model and misses where parts meet. `Lines` finds edges in a picture of
   pieces, depths and normals, and is thinner towards the light. `Sketch` is that, wobbled and drawn twice.
+- `Plain` is for trying `Heartwood/Model`, on the pot and the floor. The other demos don't have it. `High` has no UVs, so no
+  checks either, and `compare` means nothing there. `Presentiment > Rebuild Teapot Materials` makes only the materials.
 - `compare` on Painted says little: its maps are meant to differ from the detailed model.
 - Shadows are cast by far sides only (`LookShadow.hlsl`), so the simple model's facets don't shadow themselves.
 

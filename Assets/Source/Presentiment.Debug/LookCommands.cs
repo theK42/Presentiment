@@ -8,9 +8,9 @@ namespace Presentiment
     // The agent-facing side of the looks demo, in the Editor and development builds only.
     public static class LookCommands
     {
-        [CliCommand("presentiment.look", "set", "Show the teapot as a photograph, a cartoon or a painting, and restart the statistics. What isn't given takes the look's own default.")]
+        [CliCommand("presentiment.look", "set", "Show the teapot as a photograph, a cartoon, a painting or plainly, and restart the statistics. What isn't given takes the look's own default.")]
         public static object Set(
-            [CliArg("look", "Realistic, Toon or Painted")] string look = "Realistic",
+            [CliArg("look", "Realistic, Toon, Painted, or Plain (Heartwood/Model with all its maps)")] string look = "Realistic",
             [CliArg("shape", "Baked (few triangles and a normal map), Low (without it) or High")] string shape = "Baked",
             [CliArg("outline", "None, Hull, Lines or Sketch")] string outline = "",
             [CliArg("width", "Of the outline, in screen heights")] float width = -1f,
