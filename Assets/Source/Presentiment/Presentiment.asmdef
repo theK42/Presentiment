@@ -2,7 +2,12 @@
     "name": "Presentiment",
     "rootNamespace": "Presentiment",
     "references": [
-        "Heartwood"
+        "Heartwood",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,0 +1,20 @@
+{
+    "name": "Presentiment.Cheats",
+    "rootNamespace": "Presentiment",
+    "references": [
+        "Presentiment",
+        "Heartwood",
+        "Heartwood.Cheats"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "HEARTWOOD_CHEATS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
