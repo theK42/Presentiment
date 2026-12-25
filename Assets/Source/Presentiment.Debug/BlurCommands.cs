@@ -20,7 +20,9 @@ namespace Presentiment
             [CliArg("drift", "Panel only: it moves around")] bool drift = true,
             [CliArg("crop", "Panel only: blur just what is behind it")] bool crop = true,
             [CliArg("world", "0 meadow, 1 night")] int world = 0,
-            [CliArg("objects", "Shapes in the world")] int objects = 80)
+            [CliArg("objects", "Shapes in the world")] int objects = 80,
+            [CliArg("teapots", "A teapot in each look among the shapes")] bool teapots = false,
+            [CliArg("hull", "Of the teapots: width of a hull outline in screen heights, such as 0.003; 0 for none")] float hull = 0f)
         {
             if (Sweep.Running) throw new InvalidOperationException("A sweep is running; see blur sweep_status.");
             Runner.Apply(new BlurSettings
@@ -28,6 +30,7 @@ namespace Presentiment
                 Algorithm = Parse<BlurAlgorithm>(algorithm), View = Parse<BlurView>(view), Radius = radius,
                 Downsample = downsample, Frozen = frozen, Interval = interval, SceneScale = sceneScale,
                 PanelSize = panelSize, Drift = drift, Crop = crop, World = world, Objects = objects,
+                Teapots = teapots, Hull = StressCommands.Hull(hull),
             });
             return Describe();
         }
@@ -88,6 +91,8 @@ namespace Presentiment
                 ["panel_size"] = s.PanelSize,
                 ["drift"] = s.Drift,
                 ["crop"] = s.Crop,
+                ["teapots"] = s.Teapots,
+                ["hull"] = s.Hull,
                 ["world"] = s.World,
                 ["objects"] = s.Objects,
                 ["world_drawing"] = Runner.WorldDrawing,

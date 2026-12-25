@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Presentiment
 {
-    // One row of the table: a plate and a model per column, the two models alternating.
+    // One row of the table: a plate and a model per column, the models taking turns.
     [RequireComponent(typeof(View))]
     public class TableRow : MonoBehaviour
     {
@@ -26,7 +26,7 @@ namespace Presentiment
             for (var column = 0; column < Columns; column++)
             {
                 var cell = _cells[column];
-                var variant = (row * Columns + column) % 2;
+                var variant = (row * Columns + column) % table.Variants;
                 if (cell.Variant == variant) continue;
                 cell.Variant = variant;
                 table.Show(variant, cell.Filter, cell.Renderer, cell.View);
@@ -107,6 +107,7 @@ namespace Presentiment
                 {
                     var model = new GameObject("Model", typeof(MeshFilter), typeof(MeshRenderer), typeof(Spin));
                     model.transform.SetParent(transform, false);
+                    if (table.Content == TableContent.Teapot) model.GetComponent<Spin>().Tilt = Spin.TeapotTilt;
                     model.transform.localScale = Vector3.one * (side / (2f * table.MeshRadius));
                     // Toward the camera, so the model sits wholly in front of the canvas plane.
                     model.transform.localPosition = new Vector3(x, 0f, -side * 0.5f);

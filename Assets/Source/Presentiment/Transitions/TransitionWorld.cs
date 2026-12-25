@@ -57,6 +57,35 @@ namespace Presentiment
         // From the camera to what it looks at.
         public float Distance => Vector3.Distance(Camera.transform.position, _center);
 
+        // A teapot in each look, on the ground around the middle, so at different distances from the camera.
+        // hull: width of their outline in screen heights, or 0 for none.
+        public void AddTeapots(float hull)
+        {
+            const float ring = 7f, size = 2.6f;
+            var mesh = Teapots.Mesh;
+            for (var i = 0; i < Teapots.Looks; i++)
+            {
+                var angle = (i * 120f + 100f) * Mathf.Deg2Rad;
+                var spot = new Vector3(Mathf.Cos(angle) * ring, -mesh.bounds.min.y * size, Mathf.Sin(angle) * ring);
+                // Nothing else may stand in the same place.
+                foreach (Transform other in Root)
+                {
+                    var away = other.localPosition - spot;
+                    away.y = 0f;
+                    if (other.localScale.x < 10f && other.GetComponent<MeshRenderer>() != null && away.magnitude < size + 1f)
+                        other.gameObject.SetActive(false);
+                }
+
+                var go = new GameObject("Teapot", typeof(MeshFilter), typeof(MeshRenderer), typeof(Spin));
+                go.transform.SetParent(Root, false);
+                go.transform.localPosition = spot;
+                go.transform.localScale = Vector3.one * size;
+                go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                go.GetComponent<MeshRenderer>().sharedMaterials = Teapots.Materials(i, hull);
+                go.GetComponent<Spin>().Tilt = 0f;
+            }
+        }
+
         // Panes and balls of glass among the shapes, and soft glowing particles in the air. Returns their
         // materials, which the caller may change but this destroys.
         public Material[] AddTransparent(Material source, int glass, int particles, int index)

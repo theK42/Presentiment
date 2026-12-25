@@ -34,11 +34,11 @@ The same scene has a scrolling, masked table of models on a Screen Space - Camer
 
 Masks are `None`, `Hard`, `Soft` and `Shape`; `RenderTexture` works as an approach too.
 `ViewportMask` masks in the shaders, so anything inside a masked area needs a material from
-it that includes `ViewportMask.hlsl`. TextMeshPro has no such shader yet.
+it that includes `ViewportMask.hlsl` (3D ones through `ModelFeatures.hlsl`). TextMeshPro has no such shader yet.
 
 ## On-device controls and cheats
 
-The app starts at a main menu (Model grid, Scrolling table, Transitions, Blur, Depth of field, Tilt shift, Fake tilt shift, Bokeh lights, Cheats); a demo shows a HUD with Back,
+The app starts at a main menu (Model grid, Scrolling table, Transitions, Blur, Depth of field, Tilt shift, Fake tilt shift, Bokeh lights, Teapot looks, Cheats); a demo shows a HUD with Back,
 a button that cycles the approach, Cheats and a statistics readout. Everything else is a cheat
 (`Assets/Source/Presentiment.Cheats`), from Heartwood's cheat menu: it opens from the Cheats
 buttons, the Editor toolbar's Cheats button, or by turning a device face down for 0.5 s. All of it
@@ -54,6 +54,9 @@ The stress and table commands still work as before, and the HUD follows them. Tu
 statistics readout off (`Readout` cheat) for measurements its own cost would disturb.
 
 ## Shaders
+
+`ModelFeatures.hlsl` is what every shader for 3D models here can do: per-camera light, fog, masks, cell clipping and
+depth for a lens blur. A new one should include it (its comments say how) instead of copying from `Model.shader`.
 
 3D models use `Presentiment/Model` (world and UI, one material). Lighting is chosen per camera
 by `CameraLighting`; vary things with constants, not keywords (budget: 2 variants). Don't use
@@ -173,3 +176,50 @@ Small bright lights (`LensLights.cs`, `LensLight.shader`) work with every lens e
   too many or too few. How bad varies a lot: check several times with `--hold`.
 - Lights are for small things brighter than white. A large bright surface gets no disc shape this way.
 - They go to the particles' texture (8 bits a channel), so overlapping lights clip there, before the world is added.
+
+## Looks (realistic, toon, painted)
+
+The Utah teapot on a turntable (`Assets/Source/Presentiment/Looks`), one material per look. Its assets are in
+`Assets/Resources/Teapot`, made by `Presentiment > Rebuild Teapot Assets` from Newell's patches
+(`Assets/Teapot/teapotCGA.bpt`, from holmes3d.net/graphics/teapot).
+
+    unity command presentiment.look set --look Toon --outline Lines --width 0.006
+    unity command presentiment.look set --look Painted --shape Low     # Baked (default), Low without its maps, High
+    unity command presentiment.look capture --path C:/some/file.png --width 1600 --height 900
+    unity command presentiment.look compare                            # the simple model against the detailed one
+    unity command presentiment.teapot build --triangles 3000           # not in Play mode; about 40 s
+    unity command presentiment.teapot paint --width 0.5 --layers 3 --detail 14   # just the brush strokes, about 10 s
+
+`--hold 0 --angle 60` keeps the pot still at an angle, for comparing settings.
+
+- The bake (`Presentiment.Editor/Bake`): tessellate, simplify by edge collapse, unwrap, then for each texel look
+  along the normal for the detailed model's normal and occlusion. `build` reports how far off the result is.
+  Pieces (body, handle, spout, lid) are kept apart throughout, or they would pick up each other's normals.
+- The painted look is in its normal map. `NormalPainter` lays strokes on the surface, each with a single normal, large
+  ones first and smaller ones only where those got the shape wrong. So a stroke catches the light as a whole. It works
+  in object space, so strokes cross UV seams. `Strokes.png` holds each stroke's tone, hue, bristles and occlusion.
+- Toon shading shows every step of a normal map as a jagged edge, so `Normal.png` has 16 bits (RG32 on desktop).
+  Unity's PNG encoder writes 8 even when given 16, hence `Png16`. On phones it is ASTC, which hasn't been looked at.
+- These maps are plain data (x and y in red and green), not the importer's normal map type.
+- Outlines: `Hull` is a second draw of the model and misses where parts meet. `Lines` finds edges in a picture of
+  pieces, depths and normals, and is thinner towards the light. `Sketch` is that, wobbled and drawn twice.
+- `compare` on Painted says little: its maps are meant to differ from the detailed model.
+- Shadows are cast by far sides only (`LookShadow.hlsl`), so the simple model's facets don't shadow themselves.
+
+### Teapots in the other demos
+
+The looks work in UI, masked, blurred and behind a lens, and so does the hull outline (`--hull`, in screen heights):
+
+    unity command presentiment.stress set --approach CameraCanvas --count 3 --content Teapot --hull 0.003
+    unity command presentiment.table set --mask Soft --content Teapot --hull 0.003
+    unity command presentiment.blur set --view Panel --teapots true
+    unity command presentiment.lens set --effect DepthOfField --teapots true --hull 0.003 --hold 3
+
+- `Lines` and `Sketch` belong to the looks demo's camera and don't work elsewhere. `Hull` is a second material on the
+  same renderer. Its width is in heights of the picture drawn to, so a render texture needs `Teapots.InPicture`.
+- In a fading mask a teapot takes 4 draws: the model's depth and the outline's, then both blended.
+- The looks have colours of their own for light and shade. A camera's light only makes those stronger, weaker or
+  tinted, compared with `CameraLighting`'s defaults. In the scene's light they ignore its ambient.
+- `CanvasRenderer` can't show a teapot (no depth buffer), so the grid keeps to knots there.
+- For render to texture there are prefabs with addresses (`teapot-toon` and so on), which get their mesh and material
+  from Resources as they load (`TeapotModel`).

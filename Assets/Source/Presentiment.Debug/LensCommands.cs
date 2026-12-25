@@ -37,7 +37,9 @@ namespace Presentiment
             [CliArg("brightness", "Lights: of one in focus, where 1 is white")] float brightness = -1f,
             [CliArg("looks", "Lights: places to look for what hides one, 0 to 16; 0 only tests each pixel's own depth")] int looks = 4,
             [CliArg("focus_pull", "true to move the focus slowly back and forth; false to hold it")] string focusPull = "",
-            [CliArg("hold", "Keep the world as it is at this time, in seconds, to compare settings on the same picture; negative to let it move")] float hold = -1f)
+            [CliArg("hold", "Keep the world as it is at this time, in seconds, to compare settings on the same picture; negative to let it move")] float hold = -1f,
+            [CliArg("teapots", "A teapot in each look among the shapes")] bool teapots = false,
+            [CliArg("hull", "Of the teapots: width of a hull outline in screen heights, such as 0.003; 0 for none")] float hull = 0f)
         {
             if (BlurSweep.Instance != null && BlurSweep.Instance.Running)
                 throw new InvalidOperationException("A sweep is running; see blur sweep_status.");
@@ -63,6 +65,8 @@ namespace Presentiment
             if (brightness >= 0f) s.Brightness = brightness;
             s.Looks = looks;
             s.Hold = hold;
+            s.Teapots = teapots;
+            s.Hull = StressCommands.Hull(hull);
             if (!string.IsNullOrEmpty(focusPull)) s.FocusPull = bool.Parse(focusPull);
             if (msaa > 0) s.Msaa = msaa;
             s.Glass = Math.Max(0, glass);
@@ -125,6 +129,8 @@ namespace Presentiment
                 ["miniature"] = s.Miniature,
                 ["world"] = s.World,
                 ["objects"] = s.Objects,
+                ["teapots"] = s.Teapots,
+                ["hull"] = s.Hull,
                 ["msaa"] = s.Msaa,
                 ["lights"] = s.Lights,
                 ["blades"] = s.Blades,

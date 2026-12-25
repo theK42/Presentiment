@@ -5,6 +5,7 @@
   <assembly fullname="Presentiment, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
     <type fullname="Presentiment.Spin" preserve="all" />
     <type fullname="Presentiment.TableRow" preserve="all" />
+    <type fullname="Presentiment.TeapotModel" preserve="all" />
   </assembly>
   <assembly fullname="Unity.Addressables, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
     <type fullname="UnityEngine.AddressableAssets.Addressables" preserve="all" />

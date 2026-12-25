@@ -14,7 +14,7 @@ namespace Presentiment
 
     // Masks models and UI to this RectTransform on a Screen Space - Camera canvas. Masking
     // happens in their shaders, so give each of them a material from Material(), one that
-    // uses ViewportMask.hlsl. Assumes the rect is upright on screen.
+    // uses ViewportMask.hlsl (3D ones through ModelFeatures.hlsl). Assumes the rect is upright on screen.
     [RequireComponent(typeof(RectTransform))]
     public class ViewportMask : MonoBehaviour
     {
@@ -40,7 +40,7 @@ namespace Presentiment
             if (!_materials.TryGetValue(source, out var copy))
             {
                 _materials[source] = copy = new Material(source);
-                if (copy.shader.name == "Presentiment/Model") MakeMasked(copy);
+                if (copy.shader.keywordSpace.FindKeyword("_MASKED").isValid) MakeMasked(copy);
                 Apply();
             }
 
@@ -48,13 +48,13 @@ namespace Presentiment
         }
 
         // An authored model material is opaque and unmasked; its masked copy blends over the UI,
-        // so it has to be drawn after the canvas.
+        // so it has to be drawn after the canvas. Those meant to come before or after others still do.
         private static void MakeMasked(Material material)
         {
             material.EnableKeyword("_MASKED");
             material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            material.renderQueue = (int)RenderQueue.Transparent + 2;
+            material.renderQueue = (int)RenderQueue.Transparent + 2 + material.renderQueue - (int)RenderQueue.Geometry;
         }
 
         private void OnEnable() => Canvas.willRenderCanvases += Apply;

@@ -22,9 +22,11 @@ namespace Presentiment
                 () => DemoControls.Grid());
             DemoUI.AddButton(root, "Scrolling table", middle, new Vector2(0f, 130f), box,
                 () => DemoControls.Table());
-            DemoUI.AddButton(root, "Transitions", middle, new Vector2(0f, 0f), box,
-                () => DemoControls.Transitions());
             var half = new Vector2(500f, 115f);
+            DemoUI.AddButton(root, "Transitions", middle, new Vector2(-265f, 0f), half,
+                () => DemoControls.Transitions());
+            DemoUI.AddButton(root, "Teapot looks", middle, new Vector2(265f, 0f), half,
+                () => DemoControls.Look(Look.Realistic));
             DemoUI.AddButton(root, "Blur", middle, new Vector2(-265f, -130f), half,
                 () => DemoControls.Blur());
             DemoUI.AddButton(root, "Depth of field", middle, new Vector2(265f, -130f), half,

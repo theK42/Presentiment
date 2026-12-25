@@ -4,7 +4,9 @@ namespace Presentiment
     public static class DemoControls
     {
         public static bool GridShowing =>
-            StressRunner.Instance != null && StressRunner.Instance.Active && !TableShowing && !TransitionsShowing && !BlurShowing && !LensShowing;
+            StressRunner.Instance != null && StressRunner.Instance.Active && !TableShowing && !TransitionsShowing && !BlurShowing && !LensShowing && !LookShowing;
+
+        public static bool LookShowing => LookRunner.Instance != null && LookRunner.Instance.Showing;
 
         public static bool LensShowing => LensRunner.Instance != null && LensRunner.Instance.Showing;
 
@@ -70,8 +72,33 @@ namespace Presentiment
             lens.Apply(settings);
         }
 
+        // A look with its own outline, keeping where the turntable is and which model is on it.
+        public static void Look(Look look)
+        {
+            var runner = LookRunner.Ensure();
+            var settings = LookSettings.For(look);
+            settings.Shape = runner.Showing ? runner.Settings.Shape : LookShape.Baked;
+            settings.Speed = runner.Settings.Speed;
+            runner.Apply(settings);
+        }
+
+        // The teapot, with one thing about it changed.
+        public static void Look(System.Action<LookSettings> change)
+        {
+            var runner = LookRunner.Ensure();
+            var settings = runner.Settings.Clone();
+            change?.Invoke(settings);
+            runner.Apply(settings);
+        }
+
         public static void NextApproach()
         {
+            if (LookShowing)
+            {
+                Look((Look)(((int)LookRunner.Instance.Settings.Look + 1) % 3));
+                return;
+            }
+
             if (LensShowing)
             {
                 Lens(s => s.Method = (LensMethod)(((int)s.Method + 1) % 6));
@@ -101,7 +128,7 @@ namespace Presentiment
             Grid(approach: StressRunner.Instance.Approach switch
             {
                 Approach.RenderTexture => Approach.CameraCanvas,
-                Approach.CameraCanvas => Approach.CanvasRenderer,
+                Approach.CameraCanvas when StressRunner.Instance.Content == GridContent.Knot => Approach.CanvasRenderer,
                 _ => Approach.RenderTexture,
             });
         }

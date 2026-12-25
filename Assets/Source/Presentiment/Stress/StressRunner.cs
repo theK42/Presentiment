@@ -13,6 +13,12 @@ namespace Presentiment
         CanvasRenderer, // the mesh drawn by the UI itself, in an overlay canvas
     }
 
+    public enum GridContent
+    {
+        Knot,
+        Teapot, // in each look in turn. CanvasRenderer still draws knots: without a depth buffer a teapot falls apart
+    }
+
     // Fills the screen with a grid of the same spinning model, built one of several ways.
     public class StressRunner : MonoBehaviour
     {
@@ -26,6 +32,10 @@ namespace Presentiment
         [SerializeField] private float _meshRadius = 1f;
 
         public static StressRunner Instance { get; private set; }
+
+        // Both take effect at the next Configure.
+        public GridContent Content { get; set; }
+        public float Hull { get; set; } // width of the teapots' outline in screen heights; 0 for none
 
         public Approach Approach { get; private set; }
         public int Count { get; private set; }
@@ -75,6 +85,7 @@ namespace Presentiment
             if (TryGetComponent(out TransitionRunner transitions)) transitions.Clear();
             if (TryGetComponent(out BlurRunner blur)) blur.Clear();
             if (TryGetComponent(out LensRunner lens)) lens.Clear();
+            if (TryGetComponent(out LookRunner look)) look.Clear();
             if (_canvasGo != null) Destroy(_canvasGo);
             _views.Clear();
 
@@ -98,7 +109,7 @@ namespace Presentiment
                 var position = new Vector2(
                     (i % columns - (columns - 1) * 0.5f) * cell,
                     ((rows - 1) * 0.5f - i / columns) * cell);
-                BuildCell(approach, canvas.transform, position, cell);
+                BuildCell(approach, canvas.transform, position, cell, i);
             }
         }
 
@@ -124,7 +135,7 @@ namespace Presentiment
             return canvas;
         }
 
-        private void BuildCell(Approach approach, Transform parent, Vector2 position, float size)
+        private void BuildCell(Approach approach, Transform parent, Vector2 position, float size, int index)
         {
             RectTransform rect;
             if (approach == Approach.RenderTexture)
@@ -142,14 +153,17 @@ namespace Presentiment
             rect.anchoredPosition = position;
             rect.sizeDelta = new Vector2(size, size);
 
+            var teapot = Content == GridContent.Teapot;
+            var look = index % Teapots.Looks;
             var scale = size / (2f * _meshRadius);
             switch (approach)
             {
                 case Approach.RenderTexture:
-                    _views[_views.Count - 1].SetModel("Model", ModelAddress, new ModelOptions
+                    if (teapot) Teapots.LoadedHull = Teapots.InPicture(Hull, size * parent.GetComponent<Canvas>().scaleFactor);
+                    _views[_views.Count - 1].SetModel("Model", teapot ? Teapots.Address(look) : ModelAddress, new ModelOptions
                     {
                         Orthographic = true,
-                        BoundingBox = new Bounds(Vector3.zero, Vector3.one * (2f * _meshRadius)),
+                        BoundingBox = new Bounds(Vector3.zero, Vector3.one * (teapot ? 2f : 2f * _meshRadius)),
                         BoundingBoxScale = 1f,
                         Rotation = Quaternion.identity,
                         RenderEveryFrame = Animate,
@@ -161,6 +175,15 @@ namespace Presentiment
                     model.transform.localScale = Vector3.one * scale;
                     // Toward the camera, so the model sits wholly in front of the canvas plane.
                     model.transform.localPosition = new Vector3(0f, 0f, -size * 0.5f);
+                    if (teapot)
+                    {
+                        var filter = model.GetComponentInChildren<MeshFilter>();
+                        filter.sharedMesh = Teapots.Mesh;
+                        filter.transform.localScale = Vector3.one * _meshRadius;
+                        filter.GetComponent<MeshRenderer>().sharedMaterials = Teapots.Materials(look, Hull);
+                        filter.GetComponent<Spin>().Tilt = Spin.TeapotTilt;
+                    }
+
                     break;
 
                 case Approach.CanvasRenderer:

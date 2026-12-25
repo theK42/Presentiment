@@ -10,10 +10,14 @@ namespace Presentiment
         public static object Set(
             [CliArg("approach", "None, RenderTexture, CameraCanvas or CanvasRenderer")] string approach = "RenderTexture",
             [CliArg("count", "Number of models")] int count = 9,
-            [CliArg("animate", "Whether the models spin")] bool animate = true)
+            [CliArg("animate", "Whether the models spin")] bool animate = true,
+            [CliArg("content", "Knot, or Teapot: in each look in turn (CanvasRenderer still draws knots)")] string content = "Knot",
+            [CliArg("hull", "Teapot: width of a hull outline in screen heights, such as 0.003; 0 for none")] float hull = 0f)
         {
             if (!Enum.TryParse(approach, true, out Approach parsed) || !Enum.IsDefined(typeof(Approach), parsed))
                 throw new ArgumentException($"Unknown approach '{approach}'.");
+            Runner.Content = Parse<GridContent>(content);
+            Runner.Hull = Hull(hull);
             Runner.Configure(parsed, count, animate);
             return Describe();
         }
@@ -48,7 +52,8 @@ namespace Presentiment
             [CliArg("animate", "Whether the models spin")] bool animate = true,
             [CliArg("scroll_speed", "Auto-scroll in canvas units per second; 0 to hold still")] float scrollSpeed = 0f,
             [CliArg("softness", "Fade height of the Soft mask, in canvas units")] float softness = 80f,
-            [CliArg("content", "Knot, or Bust: a capsule much taller than its square cell, rocking")] string content = "Knot",
+            [CliArg("content", "Knot, Bust (a capsule much taller than its square cell, rocking) or Teapot (in each look)")] string content = "Knot",
+            [CliArg("hull", "Teapot: width of a hull outline in screen heights, such as 0.003; 0 for none")] float hull = 0f,
             [CliArg("cell_clip", "Keep each model inside its own cell")] bool cellClip = false,
             [CliArg("cell_shape", "Rect, or Circle for round portraits")] string cellShape = "Rect",
             [CliArg("frames", "A frame and a badge over each model")] bool frames = false,
@@ -58,6 +63,7 @@ namespace Presentiment
             Table.Shape = Parse<CellShape>(cellShape);
             Table.Frames = frames;
             Table.Content = Parse<TableContent>(content);
+            Table.Hull = Hull(hull);
             Table.ClipCells = cellClip;
             Table.Configure(Parse<Approach>(approach), Parse<MaskMode>(mask), rows, animate, scrollSpeed, softness);
             return DescribeTable();
@@ -309,6 +315,8 @@ namespace Presentiment
                 ? parsed
                 : throw new ArgumentException($"Unknown {typeof(T).Name} '{value}'.");
 
+        internal static float Hull(float width) => UnityEngine.Mathf.Clamp(width, 0f, 0.03f);
+
         private static TableRunner Table => TableRunner.Instance != null
             ? TableRunner.Instance
             : throw new InvalidOperationException("The stress scene isn't running (Assets/Scenes/Stress.unity).");
@@ -368,6 +376,7 @@ namespace Presentiment
                 ["approach"] = Table.Approach.ToString(),
                 ["mask"] = Table.Mask.ToString(),
                 ["content"] = Table.Content.ToString(),
+                ["hull"] = Table.Hull,
                 ["cell_clip"] = Table.ClipCells,
                 ["cell_shape"] = Table.Shape.ToString(),
                 ["frames"] = Table.Frames,
@@ -389,6 +398,8 @@ namespace Presentiment
         private static System.Collections.Generic.Dictionary<string, object> Describe() => new()
         {
             ["approach"] = Runner.Approach.ToString(),
+            ["content"] = Runner.Content.ToString(),
+            ["hull"] = Runner.Hull,
             ["count"] = Runner.Count,
             ["loaded"] = Runner.Loaded,
             ["animate"] = Runner.Animate,

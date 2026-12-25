@@ -9,6 +9,7 @@ namespace Presentiment
         private static readonly int[] Counts = { 1, 4, 9, 16, 36, 64, 100, 256 };
         private static readonly int[] Rows = { 10, 30, 100, 300 };
         private static readonly float[] Speeds = { 0f, 100f, 300f, 1000f };
+        private static readonly float[] Hulls = { 0f, 0.002f, 0.003f, 0.005f };
         private static readonly float[] Softness = { 20f, 80f, 200f };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
@@ -70,6 +71,16 @@ namespace Presentiment
                         a => DemoControls.Grid(approach: a));
                     grid.Choose("Count", Counts, n => DemoControls.Grid(count: n));
                     grid.Toggle("Spin", () => runner.Animate, v => DemoControls.Grid(animate: v));
+                    grid.Toggle("Teapots", () => runner.Content == GridContent.Teapot, v =>
+                    {
+                        runner.Content = v ? GridContent.Teapot : GridContent.Knot;
+                        DemoControls.Grid();
+                    });
+                    grid.Choose("Teapot hull outline", Hulls, w =>
+                    {
+                        runner.Hull = w;
+                        DemoControls.Grid();
+                    });
                 });
 
             if (DemoControls.TableShowing)
@@ -84,6 +95,16 @@ namespace Presentiment
                     t.Toggle("Busts", () => table.Content == TableContent.Bust, v =>
                     {
                         table.Content = v ? TableContent.Bust : TableContent.Knot;
+                        DemoControls.Table();
+                    });
+                    t.Toggle("Teapots", () => table.Content == TableContent.Teapot, v =>
+                    {
+                        table.Content = v ? TableContent.Teapot : TableContent.Knot;
+                        DemoControls.Table();
+                    });
+                    t.Choose("Teapot hull outline", Hulls, w =>
+                    {
+                        table.Hull = w;
                         DemoControls.Table();
                     });
                     t.Toggle("Round cells", () => table.Shape == CellShape.Circle, v =>
@@ -176,6 +197,8 @@ namespace Presentiment
                     b.Choose("Panel size", new[] { 0.25f, 0.5f, 0.75f, 1f }, z => DemoControls.Blur(s => s.PanelSize = z));
                     b.Toggle("Crop to panel", () => blur.Settings.Crop, v => DemoControls.Blur(s => s.Crop = v));
                     b.Toggle("Drift", () => blur.Settings.Drift, v => DemoControls.Blur(s => s.Drift = v));
+                    b.Toggle("Teapots", () => blur.Settings.Teapots, v => DemoControls.Blur(s => s.Teapots = v));
+                    b.Choose("Teapot hull outline", Hulls, w => DemoControls.Blur(s => s.Hull = w));
                     b.Toggle("Night world", () => blur.Settings.World == 1, v => DemoControls.Blur(s => s.World = v ? 1 : 0));
                     b.Cheat("Run sweep", () => BlurSweep.Ensure().Run());
                 });
@@ -226,8 +249,31 @@ namespace Presentiment
 
                     l.Toggle("Show radius", () => lens.Settings.ShowRadius, v => DemoControls.Lens(s => s.ShowRadius = v));
                     l.Toggle("Miniature view", () => lens.Settings.Miniature, v => DemoControls.Lens(s => s.Miniature = v));
+                    l.Toggle("Teapots", () => lens.Settings.Teapots, v => DemoControls.Lens(s => s.Teapots = v));
+                    l.Choose("Teapot hull outline", Hulls, w => DemoControls.Lens(s => s.Hull = w));
                     l.Toggle("Night world", () => lens.Settings.World == 1, v => DemoControls.Lens(s => s.World = v ? 1 : 0));
                     l.Cheat("Run sweep", () => BlurSweep.Ensure().Run());
+                });
+            }
+
+            if (DemoControls.LookShowing)
+            {
+                var look = LookRunner.Instance;
+                menu.Category("Look", l =>
+                {
+                    l.Choose("Look", (Look[])Enum.GetValues(typeof(Look)), k => DemoControls.Look(k));
+                    l.Choose("Shape", (LookShape[])Enum.GetValues(typeof(LookShape)), h => DemoControls.Look(s => s.Shape = h));
+                    l.Choose("Outline", (Outline[])Enum.GetValues(typeof(Outline)), o => DemoControls.Look(s => s.Outline = o));
+                    l.Choose("Outline width", new[] { 0.002f, 0.004f, 0.006f, 0.009f, 0.014f }, w => DemoControls.Look(s => s.Width = w));
+                    l.Choose("Taper", new[] { 0f, 0.3f, 0.6f, 1f }, t => DemoControls.Look(s => s.Taper = t));
+                    l.Choose("Wobble", new[] { 0f, 0.003f, 0.006f, 0.012f }, w => DemoControls.Look(s => s.Wobble = w));
+                    l.Choose("Redraws a second", new[] { 0f, 3f, 6f, 12f }, r => DemoControls.Look(s => s.Redraw = r));
+                    l.Toggle("Turn", () => look.Settings.Speed > 0f, v => DemoControls.Look(s =>
+                    {
+                        s.Angle = look.Turn;
+                        s.Speed = v ? 20f : 0f;
+                    }));
+                    l.Choose("MSAA", new[] { 1, 2, 4 }, n => DemoControls.Look(s => s.Msaa = n));
                 });
             }
 
@@ -251,6 +297,8 @@ namespace Presentiment
                 menu.Cheat("Show tilt shift", () => DemoControls.Lens(LensEffect.TiltShift));
                 menu.Cheat("Show fake tilt shift", () => DemoControls.Lens(LensEffect.FakeTiltShift));
             }
+
+            if (!DemoControls.LookShowing) menu.Cheat("Show teapot looks", () => DemoControls.Look(Look.Realistic));
 
             menu.Category("Test", test =>
             {

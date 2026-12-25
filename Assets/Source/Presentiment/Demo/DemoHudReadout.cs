@@ -28,7 +28,10 @@ namespace Presentiment
             var table = DemoControls.TableShowing ? TableRunner.Instance : null;
             var blur = DemoControls.BlurShowing ? BlurRunner.Instance : null;
             var lens = DemoControls.LensShowing ? LensRunner.Instance : null;
-            _approach.text = lens != null
+            var look = DemoControls.LookShowing ? LookRunner.Instance : null;
+            _approach.text = look != null
+                ? look.Settings.Look.ToString()
+                : lens != null
                 ? lens.Settings.Method.ToString()
                 : blur != null
                 ? blur.Settings.Algorithm.ToString()
@@ -38,7 +41,9 @@ namespace Presentiment
             if (!DemoHudScreen.ShowReadout) return;
 
             var stats = grid.Stats.Snapshot();
-            var what = lens != null
+            var what = look != null
+                ? $"{look.Settings.Shape}, {look.Triangles} triangles, outline {look.Settings.Outline}"
+                : lens != null
                 ? $"{lens.Settings.Effect}, {lens.Cost.Passes} passes, {lens.Cost.Samples / 1e6:0.0}M samples" +
                   (lens.Settings.Lights > 0 ? $", lights {lens.LightCost.Pixels / 1e6:0.0}M pixels" : "")
                 : blur != null

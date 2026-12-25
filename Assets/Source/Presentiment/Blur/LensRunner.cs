@@ -50,6 +50,8 @@ namespace Presentiment
                                         // more would average near and far at an edge to in focus
         public int World;                // 0 meadow, 1 night
         public int Objects = 80;
+        public bool Teapots;             // one in each look
+        public float Hull;               // width of their outline in screen heights; 0 for none
         public int Glass;                // panes and balls of it
         public int Particles;
         public LensTransparency Transparency = LensTransparency.Nearest; // Nearest and Layer need Layered; the others do Behind
@@ -303,6 +305,7 @@ namespace Presentiment
             _blur = new LensBlur(_blurMaterial);
             _world = TransitionWorld.Build(settings.World, worldMaterial, settings.Objects, 0, null);
             if (settings.Miniature) _world.View(30f, 24f, 32f);
+            if (settings.Teapots) _world.AddTeapots(settings.Hull);
             LeanCamera.Apply(_world.Camera);
             _world.Camera.allowMSAA = settings.Msaa > 1;
             _transparent = settings.Glass > 0 || settings.Particles > 0

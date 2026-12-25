@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace Presentiment
 {
-    // How Presentiment/Model lights whatever this camera draws: by the scene, or by a light of
+    // How Presentiment/Model and the looks light whatever this camera draws: by the scene, or by a light of
     // the camera's own (for UI). Put one on each camera that draws models.
     [RequireComponent(typeof(Camera))]
     public class CameraLighting : MonoBehaviour
@@ -18,10 +18,13 @@ namespace Presentiment
         // For a lens blur: Presentiment/Model writes depth to alpha as this says. See LensPlane.
         [System.NonSerialized] public Vector4 LensDepth;
         public static readonly int LensDepthId = Shader.PropertyToID("_ModelLensDepth");
+        public static readonly int SceneLightId = Shader.PropertyToID("_PresentimentSceneLight");
 
         [System.NonSerialized] public Vector4 LensPlane, LensShape; // for LensTransparent.shader, which says what they are
         private static readonly int LensPlaneId = Shader.PropertyToID("_ModelLensPlane");
         private static readonly int LensShapeId = Shader.PropertyToID("_ModelLensShape");
+
+        private static readonly int AmbientId = Shader.PropertyToID("_ModelUiAmbient");
 
         private Camera _camera;
         private Pass _pass;
@@ -33,7 +36,12 @@ namespace Presentiment
             RenderPipelineManager.beginCameraRendering += Enqueue;
         }
 
-        private void OnDisable() => RenderPipelineManager.beginCameraRendering -= Enqueue;
+        private void OnDisable()
+        {
+            RenderPipelineManager.beginCameraRendering -= Enqueue;
+            // Or models drawn by cameras without one of these would keep this light, even after its demo is gone.
+            Shader.SetGlobalVector(AmbientId, Vector4.zero);
+        }
 
         private void Enqueue(ScriptableRenderContext context, Camera camera)
         {
@@ -44,11 +52,9 @@ namespace Presentiment
         // camera's draws.
         private class Pass : ScriptableRenderPass
         {
-            private static readonly int SceneLightId = Shader.PropertyToID("_PresentimentSceneLight");
             private static readonly int FogId = Shader.PropertyToID("_ModelSceneFog");
             private static readonly int DirectionId = Shader.PropertyToID("_ModelUiLightDir");
             private static readonly int ColorId = Shader.PropertyToID("_ModelUiLightColor");
-            private static readonly int AmbientId = Shader.PropertyToID("_ModelUiAmbient");
 
             private class Data
             {

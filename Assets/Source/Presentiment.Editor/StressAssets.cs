@@ -244,7 +244,7 @@ namespace Presentiment.EditorTools
         }
 
         // Saves and destroys a temporary object, as a prefab with an address.
-        private static void SaveAddressable(AddressableAssetSettings settings, GameObject go, string path, string address)
+        internal static void SaveAddressable(AddressableAssetSettings settings, GameObject go, string path, string address)
         {
             PrefabUtility.SaveAsPrefabAsset(go, path);
             Object.DestroyImmediate(go);

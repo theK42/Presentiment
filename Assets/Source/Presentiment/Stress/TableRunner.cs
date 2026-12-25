@@ -12,6 +12,7 @@ namespace Presentiment
     {
         Knot, // spins inside its cell
         Bust, // a capsule far taller than its square cell, rocking: stands in for a character
+        Teapot, // in each look, a column of each
     }
 
     public enum CellShape
@@ -39,6 +40,7 @@ namespace Presentiment
 
         // Both take effect at the next Configure. Camera-canvas tables only.
         public TableContent Content { get; set; }
+        public float Hull { get; set; } // width of the teapots' outline in screen heights; 0 for none
         public bool ClipCells { get; set; } // keep each model inside its own cell
         public CellShape Shape { get; set; } // of the cell's plate, and of the clip if there is one
         public bool Dither { get; set; }     // fade by noise, so a frame and a badge fade with their cell
@@ -53,7 +55,8 @@ namespace Presentiment
         public float Softness => _mask != null ? _mask.Softness : 80f;
         public bool Showing => _canvasGo != null;
         public View RttCell => _rttCell;
-        public float MeshRadius => _meshRadius;
+        public float MeshRadius => Content == TableContent.Teapot ? 1f : _meshRadius;
+        public int Variants => Content == TableContent.Teapot ? Teapots.Looks : _meshes.Length;
         public float RowWidth => _scroll.viewport.rect.width;
         public Material PlateMaterial => _mask.Material(_plateMaterial);
 
@@ -177,15 +180,19 @@ namespace Presentiment
         public Mesh ModelMesh(int variant) => _meshes[variant];
         public Material ModelMaterial(int variant) => _materials[variant];
 
-        // Puts one of the two models in a cell.
+        // Puts one of the models in a cell.
         public void Show(int variant, MeshFilter filter, MeshRenderer meshRenderer, View rttCell)
         {
             if (rttCell != null)
             {
-                rttCell.SetModel("Model", ModelAddresses[variant], new ModelOptions
+                var teapot = Content == TableContent.Teapot;
+                if (teapot)
+                    Teapots.LoadedHull = Teapots.InPicture(Hull,
+                        ((RectTransform)rttCell.transform).rect.height * _canvasGo.GetComponent<Canvas>().scaleFactor);
+                rttCell.SetModel("Model", teapot ? Teapots.Address(variant) : ModelAddresses[variant], new ModelOptions
                 {
                     Orthographic = true,
-                    BoundingBox = new Bounds(Vector3.zero, Vector3.one * (2f * _meshRadius)),
+                    BoundingBox = new Bounds(Vector3.zero, Vector3.one * (2f * MeshRadius)),
                     BoundingBoxScale = 1f,
                     Rotation = Quaternion.identity,
                     RenderEveryFrame = Animate,
@@ -195,6 +202,13 @@ namespace Presentiment
 
             // Drawn after the plates (the canvas, order 0) and before the frames (order 2).
             meshRenderer.sortingOrder = 1;
+            if (Content == TableContent.Teapot)
+            {
+                filter.sharedMesh = Teapots.Mesh;
+                meshRenderer.sharedMaterials = TeapotMaterials(variant);
+                return;
+            }
+
             filter.sharedMesh = Content == TableContent.Bust ? Capsule : _meshes[variant];
             // Unmasked, a cell draws the authored material itself, the same object the world can use.
             // Masked, it needs a copy: the copy carries the mask's screen rect, and only the
@@ -205,6 +219,22 @@ namespace Presentiment
             meshRenderer.sharedMaterials = _mask.Fades
                 ? new[] { _mask.Material(_depthMaterial), color }
                 : new[] { color };
+        }
+
+        // As for the knots, and an outline too: its depth and the model's first, so that where they fade
+        // neither shows through the other.
+        private Material[] TeapotMaterials(int look)
+        {
+            if (_mask.Mode == MaskMode.None && !ClipCells) return Teapots.Materials(look, Hull);
+            var materials = new List<Material>();
+            if (_mask.Fades)
+            {
+                materials.Add(_mask.Material(_depthMaterial));
+                if (Hull > 0f) materials.Add(_mask.Material(Teapots.Hull(Hull, true)));
+            }
+
+            foreach (var material in Teapots.Materials(look, Hull)) materials.Add(_mask.Material(material));
+            return materials.ToArray();
         }
 
         private void Update()

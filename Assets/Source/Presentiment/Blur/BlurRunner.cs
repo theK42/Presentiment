@@ -26,6 +26,8 @@ namespace Presentiment
         public bool Crop = true;        // Panel only: blur just what is behind it
         public int World;               // 0 meadow, 1 night
         public int Objects = 80;
+        public bool Teapots;            // one in each look
+        public float Hull;              // width of their outline in screen heights; 0 for none
 
         public BlurSettings Clone() => (BlurSettings)MemberwiseClone();
     }
@@ -102,6 +104,7 @@ namespace Presentiment
             if (scene != null) scene.enabled = false;
 
             _world = TransitionWorld.Build(settings.World, worldMaterial, settings.Objects, 0, null);
+            if (settings.Teapots) _world.AddTeapots(settings.Hull);
             LeanCamera.Apply(_world.Camera);
             _chain = new BlurChain(BlurMaterial) { Algorithm = settings.Algorithm, Downsample = settings.Downsample };
             BuildUI();
