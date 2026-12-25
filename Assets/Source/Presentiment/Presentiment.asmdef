@@ -3,6 +3,7 @@
     "rootNamespace": "Presentiment",
     "references": [
         "Heartwood",
+        "Heartwood.Graphics",
         "UnityEngine.UI",
         "Unity.InputSystem",
         "Unity.TextMeshPro",

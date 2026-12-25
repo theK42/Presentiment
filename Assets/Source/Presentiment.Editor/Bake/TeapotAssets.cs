@@ -232,15 +232,15 @@ namespace Presentiment.EditorTools
         private static void Materials()
         {
             Make("Realistic", "Presentiment/Look Realistic", "Normal", "Occlusion");
-            Make("Toon", "Presentiment/Look Toon", "Normal", "Occlusion");
+            Make("Toon", "Heartwood/Toon", "Normal", "Occlusion", "_OcclusionMap");
             Make("Painted", "Presentiment/Look Painted", "PaintedNormal", "Strokes");
             Make("Stage", "Presentiment/Look Stage", null, "Ground");
             Make("ModelLines", "Presentiment/Outline Model", null, null);
-            Make("Hull", "Presentiment/Outline Hull", null, null);
+            Make("Hull", "Heartwood/Outline Hull", null, null);
             Make("Lines", "Hidden/Presentiment/Outline Lines", "Normal", null);
         }
 
-        private static void Make(string name, string shaderName, string normal, string extra)
+        private static void Make(string name, string shaderName, string normal, string extra, string extraName = "_ExtraMap")
         {
             var path = $"{Folder}/{name}.mat";
             var shader = Shader.Find(shaderName);
@@ -249,7 +249,7 @@ namespace Presentiment.EditorTools
             if (material == null) AssetDatabase.CreateAsset(material = new Material(shader), path);
             else material.shader = shader;
             if (normal != null) material.SetTexture("_NormalMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}/{normal}.png"));
-            if (extra != null) material.SetTexture("_ExtraMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}/{extra}.png"));
+            if (extra != null) material.SetTexture(extraName, AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}/{extra}.png"));
             EditorUtility.SetDirty(material);
         }
 

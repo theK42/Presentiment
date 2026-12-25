@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Heartwood.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -90,7 +91,6 @@ namespace Presentiment
         private GameObject _canvasGo;
         private Light _sunBefore;
         private bool _sceneCameraWasOn;
-        private float _sceneLightBefore;
         private float _started;
 
         public static LookRunner Ensure() =>
@@ -164,7 +164,6 @@ namespace Presentiment
             _camera.GetUniversalAdditionalCameraData().renderShadows = true;
             _camera.allowMSAA = settings.Msaa > 1;
             _camera.gameObject.AddComponent<CameraLighting>().SceneLight = true;
-            _sceneLightBefore = Shader.GetGlobalFloat(CameraLighting.SceneLightId);
 
             if (settings.Outline == Outline.Hull)
             {
@@ -218,8 +217,6 @@ namespace Presentiment
             RenderPipelineManager.beginCameraRendering -= Enqueue;
             ReleaseSource();
             RenderSettings.sun = _sunBefore;
-            // Or models drawn by a camera with no CameraLighting would look for this light.
-            Shader.SetGlobalFloat(CameraLighting.SceneLightId, _sceneLightBefore);
             _root.SetActive(false); // destroying waits for the end of the frame, and Compare draws several in one
             Destroy(_root);
             Destroy(_canvasGo);

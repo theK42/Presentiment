@@ -3,6 +3,7 @@
     "rootNamespace": "Presentiment",
     "references": [
         "Presentiment",
+        "Heartwood.Graphics",
         "Unity.Pipeline",
         "Unity.Pipeline.Attributes"
     ],

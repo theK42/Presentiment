@@ -55,12 +55,20 @@ statistics readout off (`Readout` cheat) for measurements its own cost would dis
 
 ## Shaders
 
-`ModelFeatures.hlsl` is what every shader for 3D models here can do: per-camera light, fog, masks, cell clipping and
+What other projects can use lives in Heartwood's graphics package (`../Heartwood/Graphics`, see its README): `Heartwood/Model`,
+`Heartwood/Toon`, the hull outline, the UI shaders, `CameraLighting`, `LeanCamera`, `ViewportMask` and `CellClip`. This project is
+where it is tried out. Change those there, with **Heartwood > Package Source > Use Local Copy**, and pin the commit
+again before committing here.
+
+Its `ModelFeatures.hlsl` is what every shader for 3D models here can do: per-camera light, fog, masks, cell clipping and
 depth for a lens blur. A new one should include it (its comments say how) instead of copying from `Model.shader`.
 
-3D models use `Presentiment/Model` (world and UI, one material). Lighting is chosen per camera
-by `CameraLighting`; vary things with constants, not keywords (budget: 2 variants). Don't use
-URP Lit for new content. `ModelLit` and `ModelLighting.hlsl` remain for the model grid and the
+3D models use `Heartwood/Model` (world and UI, one material). Lighting is chosen per camera by `CameraLighting`; a camera without
+one uses the scene's light. Vary things with constants or `dynamic_branch`, not `multi_compile`, and give each shader a budget:
+
+    unity command heartwood.shaders variants     # counts them against `// Variant budget: 2` in each shader
+
+Don't use URP Lit for new content. `ModelLit` and `ModelLighting.hlsl` remain for the model grid and the
 lighting leak tests.
 
     unity command presentiment.world set --per_camera true --world_models true --sun true --fog true
@@ -128,7 +136,7 @@ steady softness doesn't count and a still world scores 0. `percent_flickering` i
 that changes by more than 1 of 255. Run both after touching these shaders, by day and night (`--world 1`):
 a better still picture can shimmer more. Look at the pictures too, as averages hide small ugly things.
 
-- Depth reaches the blur in the alpha of the world's picture, written by `Model.shader` when
+- Depth reaches the blur in the alpha of the world's picture, written by `ModelFeatures.hlsl` when
   `CameraLighting.LensDepth` is set. URP discards the depth buffer of a camera with a target texture.
   So anything opaque drawn in that world needs a shader that does the same, and anything transparent
   needs `LensTransparent.shader` (see below).

@@ -1,6 +1,7 @@
 // The lines of OutlineLines for one model: a rectangle just around it on the screen, in the model's own place in the
 // draw order, so masks, cells and other UI treat them as they do the model. Needs ModelLines, which draws the picture
 // they are found in and keeps this rectangle on the model.
+// Variant budget: 2 (unmasked and masked).
 Shader "Presentiment/Outline Model"
 {
     Properties
@@ -34,7 +35,7 @@ Shader "Presentiment/Outline Model"
             #pragma multi_compile_local _ _MASKED
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "ModelFeatures.hlsl"
+            #include "Packages/com.thek42.heartwood.graphics/Shaders/ModelFeatures.hlsl"
             #include "Noise.hlsl"
 
             CBUFFER_START(UnityPerMaterial)

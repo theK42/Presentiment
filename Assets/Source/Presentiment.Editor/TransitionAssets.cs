@@ -15,7 +15,7 @@ namespace Presentiment.EditorTools
             if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
             if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/Resources", "Transitions");
             Make("Composite", "Presentiment/Transition");
-            Make("World", "Presentiment/Model");
+            Make("World", "Heartwood/Model");
             Make("Fill", "Presentiment/FillLoad");
             Make("Mask", "Presentiment/DepthMask");
             Make("Blur", "Hidden/Presentiment/Blur");

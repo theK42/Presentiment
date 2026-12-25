@@ -1,5 +1,6 @@
 // The floor and the wall behind the teapot, as one sweep, in each look (_Look: 0 realistic, 1 toon, 2 painted).
 // The occlusion map is the ground's and turns with the teapot.
+// Variant budget: 1.
 Shader "Presentiment/Look Stage"
 {
     Properties
@@ -23,8 +24,7 @@ Shader "Presentiment/Look Stage"
             HLSLPROGRAM
             #pragma vertex StageVertex
             #pragma fragment frag
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #include_with_pragmas "Packages/com.thek42.heartwood.graphics/Shaders/ModelShadows.hlsl"
             #include "LookCommon.hlsl"
 
             float4 _StageTurn; // cos, sin of the teapot's angle, and half the side of the square the map covers

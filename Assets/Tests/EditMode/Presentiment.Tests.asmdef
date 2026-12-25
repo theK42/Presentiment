@@ -3,6 +3,8 @@
     "rootNamespace": "Presentiment.Tests",
     "references": [
         "Presentiment",
+        "Heartwood.Graphics",
+        "Heartwood.Graphics.Editor",
         "Presentiment.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

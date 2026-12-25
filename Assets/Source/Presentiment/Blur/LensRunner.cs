@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Heartwood.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
@@ -229,6 +230,8 @@ namespace Presentiment
     // full-screen RawImage shows that with its blur.
     public partial class LensRunner : MonoBehaviour
     {
+        private static readonly int ModelLensPlaneId = Shader.PropertyToID("_ModelLensPlane");
+        private static readonly int ModelLensShapeId = Shader.PropertyToID("_ModelLensShape");
 
         public static LensRunner Instance { get; private set; }
 
@@ -362,8 +365,6 @@ namespace Presentiment
             Showing = false;
             RenderPipelineManager.endContextRendering -= AfterCameras;
             ReleaseSource();
-            // Or a model drawn by a camera with no CameraLighting would still write depth to alpha.
-            Shader.SetGlobalVector(CameraLighting.LensDepthId, Vector4.zero);
             _layer.Dispose();
             _lights?.Dispose();
             _lights = null;
@@ -430,9 +431,10 @@ namespace Presentiment
         {
             var lighting = _world.Camera.GetComponent<CameraLighting>();
             lighting.LensDepth = lens.Encode;
-            lighting.LensPlane = lens.Plane;
-            lighting.LensShape = new Vector4(lens.Largest, lens.Sharp,
-                0.5f * height / Mathf.Tan(0.5f * _world.Camera.fieldOfView * Mathf.Deg2Rad), _apart ? 1f : 0f);
+            // For LensTransparent.shader, which says what they are. Only this world has any.
+            Shader.SetGlobalVector(ModelLensPlaneId, lens.Plane);
+            Shader.SetGlobalVector(ModelLensShapeId, new Vector4(lens.Largest, lens.Sharp,
+                0.5f * height / Mathf.Tan(0.5f * _world.Camera.fieldOfView * Mathf.Deg2Rad), _apart ? 1f : 0f));
             var background = _world.Camera.backgroundColor;
             background.a = 0f; // as far as can be
             _world.Camera.backgroundColor = background;

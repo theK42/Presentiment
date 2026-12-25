@@ -1,3 +1,5 @@
+using Heartwood.Rendering;
+
 namespace Presentiment
 {
     // Changes one thing about a demo and keeps the rest, for the buttons and cheats.

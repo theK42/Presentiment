@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Heartwood.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -87,7 +88,6 @@ namespace Presentiment
         private Camera _uiCamera;
         private GameObject _bolt;
         private GameObject _uiSun;
-        private CameraLighting _worldLighting;
         private bool _wasLayers;
         private bool _wasFog;
         private Color _wasFogColor;
@@ -190,7 +190,6 @@ namespace Presentiment
             Build(settings);
             if (settings.WorldModels) BuildModels();
             if (settings.UiCamera != UiCamera.Shared) StackUiCamera(settings);
-            Shader.SetGlobalFloat("_ModelSceneFog", settings.Fog ? 1f : 0f);
             if (settings.PerCamera) LightPerCamera(settings);
             Retarget(CanvasCamera(_camera));
             if (TableRunner.Instance != null) TableRunner.Instance.UpdateBackdrop();
@@ -202,6 +201,7 @@ namespace Presentiment
         {
             var go = new GameObject("UiCamera", typeof(Camera));
             _uiCamera = go.GetComponent<Camera>();
+            go.AddComponent<CameraLighting>();
             var data = go.AddComponent<UniversalAdditionalCameraData>();
             data.renderType = CameraRenderType.Overlay;
             data.renderPostProcessing = s.UiPost;
@@ -254,12 +254,7 @@ namespace Presentiment
                 _root = null;
             }
 
-            if (_worldLighting != null)
-            {
-                _worldLighting.enabled = false; // Destroy takes until the end of the frame
-                Destroy(_worldLighting);
-                _worldLighting = null;
-            }
+            if (_camera.TryGetComponent(out CameraLighting lighting)) lighting.SceneLight = false;
 
             if (_uiCamera != null)
             {
@@ -284,8 +279,6 @@ namespace Presentiment
             _uiSun = null;
             if (Settings != null && Settings.LightLayers) SetRenderingLayers(_wasLayers);
             Shader.SetGlobalFloat("_PresentimentSceneLight", 0f);
-            Shader.SetGlobalFloat("_ModelSceneFog", 0f);
-            Shader.SetGlobalVector("_ModelUiAmbient", Vector4.zero);
             Shader.SetGlobalVector("_PresentimentUiAmbient", Vector4.zero);
             _slab = null;
             _flyers.Clear();
@@ -419,11 +412,10 @@ namespace Presentiment
 
         private void LightPerCamera(WorldSettings s)
         {
-            _worldLighting = _camera.gameObject.AddComponent<CameraLighting>();
-            _worldLighting.SceneLight = true;
+            _camera.GetComponent<CameraLighting>().SceneLight = true; // it is StressRunner's
             if (_uiCamera == null) return;
 
-            var ui = _uiCamera.gameObject.AddComponent<CameraLighting>();
+            var ui = _uiCamera.GetComponent<CameraLighting>();
             ui.LightColor = s.UiLightColor ?? ui.LightColor;
             ui.Ambient = s.UiLightAmbient ?? ui.Ambient;
             ui.LightDirection = s.UiLightDirection ?? ui.LightDirection;

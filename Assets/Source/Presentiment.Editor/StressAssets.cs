@@ -1,3 +1,4 @@
+using Heartwood.Rendering;
 using Heartwood.UI;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -124,7 +125,7 @@ namespace Presentiment.EditorTools
             particle.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 10;
             AssetDatabase.CreateAsset(particle, Folder + "/ParticleDot.mat");
 
-            var particleUi = new Material(Shader.Find("Presentiment/UIAdditive")) { name = "UIAdditive" };
+            var particleUi = new Material(Shader.Find("Heartwood/UI Additive")) { name = "UIAdditive" };
             AssetDatabase.CreateAsset(particleUi, Folder + "/UIAdditive.mat");
 
             return new WorldMaterials
@@ -205,14 +206,14 @@ namespace Presentiment.EditorTools
             var colors = new[] { new Color(1f, 0.6f, 0.2f), new Color(0.15f, 0.75f, 0.7f) };
             for (var i = 0; i < 2; i++)
             {
-                materials[i] = new Material(Shader.Find("Presentiment/Model"));
+                materials[i] = new Material(Shader.Find("Heartwood/Model"));
                 materials[i].SetColor("_Color", colors[i]);
                 AssetDatabase.CreateAsset(materials[i], $"{Folder}/Model{i}.mat");
             }
 
-            var depth = new Material(Shader.Find("Presentiment/ModelMaskedDepth"));
+            var depth = new Material(Shader.Find("Heartwood/Model Masked Depth"));
             AssetDatabase.CreateAsset(depth, Folder + "/ModelMaskedDepth.mat");
-            var plate = new Material(Shader.Find("Presentiment/UIMasked"));
+            var plate = new Material(Shader.Find("Heartwood/UI Masked"));
             AssetDatabase.CreateAsset(plate, Folder + "/UIMasked.mat");
 
             // The render-texture table loads its models by address, each in its own color.

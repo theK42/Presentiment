@@ -1,4 +1,5 @@
 // Glazed pottery in a photographer's studio: a coloured body under a clear, slightly uneven coat.
+// Variant budget: 3 (unmasked, masked, and the shadow pass).
 Shader "Presentiment/Look Realistic"
 {
     Properties
@@ -29,8 +30,7 @@ Shader "Presentiment/Look Realistic"
             #pragma vertex LookVertex
             #pragma fragment frag
             #pragma multi_compile_local _ _MASKED
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #include_with_pragmas "Packages/com.thek42.heartwood.graphics/Shaders/ModelShadows.hlsl"
             #include "LookCommon.hlsl"
 
             float4 frag(LookVaryings input) : SV_Target

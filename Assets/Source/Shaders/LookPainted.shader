@@ -1,5 +1,6 @@
 // Paint. The strokes are in the normal map (NormalPainter), so whole strokes catch the light together; this
 // mixes a colour for each from a few on the palette, warm in the light and cool out of it.
+// Variant budget: 3 (unmasked, masked, and the shadow pass).
 Shader "Presentiment/Look Painted"
 {
     Properties
@@ -30,8 +31,7 @@ Shader "Presentiment/Look Painted"
             #pragma vertex LookVertex
             #pragma fragment frag
             #pragma multi_compile_local _ _MASKED
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #include_with_pragmas "Packages/com.thek42.heartwood.graphics/Shaders/ModelShadows.hlsl"
             #include "LookCommon.hlsl"
 
             float4 frag(LookVaryings input) : SV_Target

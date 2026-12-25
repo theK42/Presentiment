@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Heartwood.Rendering;
 using Heartwood.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -52,6 +53,7 @@ namespace Presentiment
         {
             Instance = this;
             Stats = gameObject.AddComponent<FrameStats>();
+            _camera.gameObject.AddComponent<CameraLighting>(); // or models would have the scene's light
 
             // Uncapped, and still running when the window isn't focused.
             QualitySettings.vSyncCount = 0;

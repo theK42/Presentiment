@@ -1,3 +1,4 @@
+using Heartwood.Rendering;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -45,6 +46,13 @@ namespace Presentiment.Tests
             {
                 Object.DestroyImmediate(canvas);
             }
+        }
+
+        [Test]
+        public void ShadersKeepToTheirVariantBudgets()
+        {
+            foreach (var report in ShaderBudget.InspectAll("Assets/Source/Shaders"))
+                Assert.IsFalse(report.Over, report.ToString());
         }
     }
 }

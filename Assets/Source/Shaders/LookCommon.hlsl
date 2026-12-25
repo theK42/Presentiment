@@ -4,7 +4,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-#include "ModelFeatures.hlsl"
+#include "Packages/com.thek42.heartwood.graphics/Shaders/ModelFeatures.hlsl"
 #include "Noise.hlsl"
 
 // The same in every pass of every look, as the SRP batcher wants.
@@ -69,25 +69,14 @@ float3 LookNormal(LookVaryings input)
     return normalize(input.tangent.xyz * n.x + bitangent * n.y + input.normal * n.z);
 }
 
-// The light, from the scene or the camera's own. The looks have colours of their own for light and shade, tuned for
-// a plain white light, so these are how much stronger or weaker than that it is; in the scene, only the main light
-// is looked at, not its ambient.
+// See ModelRelativeLight.
 static float3 LookToLight = float3(0, 1, 0);
 static float3 LookKey = 1, LookFill = 1;
 
 // Call first in every fragment.
 void LookLight()
 {
-    if (ModelSceneLit())
-    {
-        LookToLight = _MainLightPosition.xyz;
-        LookKey = _MainLightColor.rgb;
-        return;
-    }
-
-    ModelUiLight(LookToLight, LookKey, LookFill);
-    LookKey /= MODEL_UI_LIGHT;
-    LookFill /= MODEL_UI_AMBIENT;
+    ModelRelativeLight(LookToLight, LookKey, LookFill);
 }
 
 // What a look's fragment returns.
@@ -101,15 +90,12 @@ float4 LookOutput(float3 color, LookVaryings input)
     return float4(color, ModelAlpha(alpha, input.position.z));
 }
 
+// For shaders that include ModelShadows.hlsl before this.
+#ifdef HEARTWOOD_MODEL_SHADOWS
 // 1 is lit. The receiver is moved off the simple model's facets, which would otherwise show in it.
 float LookShadow(float3 world, float3 normal)
 {
-#if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
-    if (!ModelSceneLit()) return 1; // they are the scene light's
-    return MainLightRealtimeShadow(TransformWorldToShadowCoord(world + normal * 0.03));
-#else
-    return 1;
-#endif
+    return ModelShadow(world, normal, 0.03);
 }
 
 // A light as wide as a softbox: shadows blurred over a disc of this radius.
@@ -130,13 +116,7 @@ float LookSoftShadow(float3 world, float3 normal, float radius)
     }
     return lit / taps;
 }
-
-// A step as wide as a pixel, at least.
-float CrispStep(float edge, float value, float width)
-{
-    float w = max(fwidth(value) * 0.7, width);
-    return smoothstep(edge - w, edge + w, value);
-}
+#endif
 
 // Paper or canvas, fixed to the screen. Around 1.
 float PaperGrain(float2 pixel, float amount)
