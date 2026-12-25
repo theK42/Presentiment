@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace Presentiment
 {
-    // The teapot as a model for the other demos: in each look, and with the simple hull outline, which unlike the
-    // others is only another draw of the mesh, so it works wherever the model does.
+    // The teapot as a model for the other demos: in each look, and with an outline: a hull, which is
+    // only another draw of the mesh, or lines or a sketch (ModelLines).
     public static class Teapots
     {
         public const int Looks = 3;
@@ -15,7 +15,8 @@ namespace Presentiment
 
         // For models loaded by address (TeapotModel), which nobody gets to configure. In heights of the picture
         // they are drawn to; see InPicture.
-        public static float LoadedHull { get; set; }
+        public static Outline LoadedOutline { get; set; }
+        public static float LoadedWidth { get; set; }
 
         private static Mesh _mesh;
         private static readonly Dictionary<(float, bool), Material> Hulls = new();
@@ -65,6 +66,36 @@ namespace Presentiment
             }
 
             return Hulls[(width, onlyDepth)] = hull;
+        }
+
+        // Gives a renderer of the mesh above a look and an outline. mask: turns each material into a mask's copy of it.
+        public static void Dress(MeshRenderer renderer, int look, Outline outline, float width, Func<Material, Material> mask = null,
+            Action<Renderer> added = null)
+        {
+            mask ??= m => m;
+            renderer.sharedMaterials = Array.ConvertAll(Materials(look, outline == Outline.Hull ? width : 0f), m => mask(m));
+            Draw(renderer, outline, width, mask, added);
+        }
+
+        // Only the lines or the sketch, if it is one of those. added: gets their renderer if it is new.
+        public static void Draw(MeshRenderer renderer, Outline outline, float width, Func<Material, Material> mask, Action<Renderer> added = null)
+        {
+            if (outline is not (Outline.Lines or Outline.Sketch) || width <= 0f) return;
+            var isNew = !renderer.TryGetComponent(out ModelLines _);
+            var lines = ModelLines.Add(renderer, Load<Material>("Lines"), mask(Lines(width, outline == Outline.Sketch)));
+            if (isNew) added?.Invoke(lines.Rectangle);
+        }
+
+        private static readonly Dictionary<(float, bool), Material> Drawn = new();
+
+        public static Material Lines(float width, bool byHand)
+        {
+            if (Drawn.TryGetValue((width, byHand), out var lines) && lines != null) return lines;
+            lines = new Material(Load<Material>("ModelLines")) { hideFlags = HideFlags.DontSave };
+            lines.SetFloat(WidthId, width);
+            lines.SetFloat("_Hand", byHand ? 1f : 0f);
+            lines.SetFloat("_Teeth", 1080f / Screen.height);
+            return Drawn[(width, byHand)] = lines;
         }
 
         // A width in screen heights, for a model drawn to a picture of its own this many pixels high.

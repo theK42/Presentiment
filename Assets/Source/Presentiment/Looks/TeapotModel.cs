@@ -14,7 +14,7 @@ namespace Presentiment
         private void Awake()
         {
             GetComponent<MeshFilter>().sharedMesh = Teapots.Mesh;
-            GetComponent<MeshRenderer>().sharedMaterials = Teapots.Materials((int)_look, Teapots.LoadedHull);
+            Teapots.Dress(GetComponent<MeshRenderer>(), (int)_look, Teapots.LoadedOutline, Teapots.LoadedWidth);
             if (TryGetComponent(out Spin spin)) spin.Tilt = Spin.TeapotTilt;
         }
     }

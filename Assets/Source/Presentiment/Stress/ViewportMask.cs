@@ -54,7 +54,8 @@ namespace Presentiment
             material.EnableKeyword("_MASKED");
             material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            material.renderQueue = (int)RenderQueue.Transparent + 2 + material.renderQueue - (int)RenderQueue.Geometry;
+            if (material.renderQueue < (int)RenderQueue.Transparent)
+                material.renderQueue = (int)RenderQueue.Transparent + 2 + material.renderQueue - (int)RenderQueue.Geometry;
         }
 
         private void OnEnable() => Canvas.willRenderCanvases += Apply;

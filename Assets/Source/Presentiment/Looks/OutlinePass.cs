@@ -12,6 +12,8 @@ namespace Presentiment
         private static readonly int SurfacesId = Shader.PropertyToID("_Surfaces");
         private static readonly int SurfacesSizeId = Shader.PropertyToID("_SurfacesSize");
 
+        public static readonly int SurfacesOfId = Shader.PropertyToID("_SurfacesOf");
+
         private class Data
         {
             public Mesh Mesh;
@@ -47,8 +49,12 @@ namespace Presentiment
                 data.Material = Material;
                 builder.SetRenderAttachment(surfaces, 0);
                 builder.SetRenderAttachmentDepth(depth);
+                builder.AllowGlobalStateModification(true);
                 builder.SetRenderFunc(static (Data d, RasterGraphContext context) =>
-                    context.cmd.DrawMesh(d.Mesh, d.Place, d.Material, 0, 0));
+                {
+                    context.cmd.SetGlobalVector(SurfacesOfId, new Vector4(0f, 1f, 0f, 0f)); // plain depths, of the only model
+                    context.cmd.DrawMesh(d.Mesh, d.Place, d.Material, 0, 0);
+                });
             }
 
             using (var builder = graph.AddRasterRenderPass<Data>("Outline lines", out var data))

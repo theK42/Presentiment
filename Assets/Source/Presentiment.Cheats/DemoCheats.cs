@@ -9,6 +9,7 @@ namespace Presentiment
         private static readonly int[] Counts = { 1, 4, 9, 16, 36, 64, 100, 256 };
         private static readonly int[] Rows = { 10, 30, 100, 300 };
         private static readonly float[] Speeds = { 0f, 100f, 300f, 1000f };
+        private static readonly float[] Widths = { 0.002f, 0.003f, 0.004f, 0.006f };
         private static readonly float[] Hulls = { 0f, 0.002f, 0.003f, 0.005f };
         private static readonly float[] Softness = { 20f, 80f, 200f };
 
@@ -76,9 +77,14 @@ namespace Presentiment
                         runner.Content = v ? GridContent.Teapot : GridContent.Knot;
                         DemoControls.Grid();
                     });
-                    grid.Choose("Teapot hull outline", Hulls, w =>
+                    grid.Choose("Teapot outline", (Outline[])Enum.GetValues(typeof(Outline)), k =>
                     {
-                        runner.Hull = w;
+                        runner.Outline = k;
+                        DemoControls.Grid();
+                    });
+                    grid.Choose("Teapot outline width", Widths, w =>
+                    {
+                        runner.OutlineWidth = w;
                         DemoControls.Grid();
                     });
                 });
@@ -102,9 +108,14 @@ namespace Presentiment
                         table.Content = v ? TableContent.Teapot : TableContent.Knot;
                         DemoControls.Table();
                     });
-                    t.Choose("Teapot hull outline", Hulls, w =>
+                    t.Choose("Teapot outline", (Outline[])Enum.GetValues(typeof(Outline)), k =>
                     {
-                        table.Hull = w;
+                        table.Outline = k;
+                        DemoControls.Table();
+                    });
+                    t.Choose("Teapot outline width", Widths, w =>
+                    {
+                        table.OutlineWidth = w;
                         DemoControls.Table();
                     });
                     t.Toggle("Round cells", () => table.Shape == CellShape.Circle, v =>

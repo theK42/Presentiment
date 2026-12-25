@@ -33,9 +33,10 @@ namespace Presentiment
 
         public static StressRunner Instance { get; private set; }
 
-        // Both take effect at the next Configure.
+        // These take effect at the next Configure.
         public GridContent Content { get; set; }
-        public float Hull { get; set; } // width of the teapots' outline in screen heights; 0 for none
+        public Outline Outline { get; set; } // the teapots'
+        public float OutlineWidth { get; set; } = 0.003f; // in screen heights
 
         public Approach Approach { get; private set; }
         public int Count { get; private set; }
@@ -159,7 +160,12 @@ namespace Presentiment
             switch (approach)
             {
                 case Approach.RenderTexture:
-                    if (teapot) Teapots.LoadedHull = Teapots.InPicture(Hull, size * parent.GetComponent<Canvas>().scaleFactor);
+                    if (teapot)
+                    {
+                        Teapots.LoadedOutline = Outline;
+                        Teapots.LoadedWidth = Teapots.InPicture(OutlineWidth, size * parent.GetComponent<Canvas>().scaleFactor);
+                    }
+
                     _views[_views.Count - 1].SetModel("Model", teapot ? Teapots.Address(look) : ModelAddress, new ModelOptions
                     {
                         Orthographic = true,
@@ -180,7 +186,7 @@ namespace Presentiment
                         var filter = model.GetComponentInChildren<MeshFilter>();
                         filter.sharedMesh = Teapots.Mesh;
                         filter.transform.localScale = Vector3.one * _meshRadius;
-                        filter.GetComponent<MeshRenderer>().sharedMaterials = Teapots.Materials(look, Hull);
+                        Teapots.Dress(filter.GetComponent<MeshRenderer>(), look, Outline, OutlineWidth);
                         filter.GetComponent<Spin>().Tilt = Spin.TeapotTilt;
                     }
 

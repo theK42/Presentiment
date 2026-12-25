@@ -208,16 +208,26 @@ The Utah teapot on a turntable (`Assets/Source/Presentiment/Looks`), one materia
 
 ### Teapots in the other demos
 
-The looks work in UI, masked, blurred and behind a lens, and so does the hull outline (`--hull`, in screen heights):
+The looks work in UI, masked, blurred and behind a lens. In UI they can have any outline, in the blur and lens
+demos only the hull (`--hull`, its width in screen heights):
 
-    unity command presentiment.stress set --approach CameraCanvas --count 3 --content Teapot --hull 0.003
-    unity command presentiment.table set --mask Soft --content Teapot --hull 0.003
+    unity command presentiment.stress set --approach CameraCanvas --count 3 --content Teapot --outline Sketch
+    unity command presentiment.table set --mask Soft --content Teapot --outline Hull --outline_width 0.003
     unity command presentiment.blur set --view Panel --teapots true
     unity command presentiment.lens set --effect DepthOfField --teapots true --hull 0.003 --hold 3
 
-- `Lines` and `Sketch` belong to the looks demo's camera and don't work elsewhere. `Hull` is a second material on the
-  same renderer. Its width is in heights of the picture drawn to, so a render texture needs `Teapots.InPicture`.
-- In a fading mask a teapot takes 4 draws: the model's depth and the outline's, then both blended.
+- `Hull` is a second material on the same renderer. Widths are in heights of the picture drawn to, so a render
+  texture needs `Teapots.InPicture`.
+- `Lines` and `Sketch` in UI are `ModelLines`: a camera's models are first drawn to one picture of pieces, depths and
+  normals, then a rectangle just around each finds its lines there, as an ordinary renderer (`OutlineModel.shader`).
+  The looks demo has a full-screen version (`OutlinePass`). Both search with `OutlineLines.hlsl`. The rectangle writes
+  alpha for render textures, so it can't be used where alpha is depth.
+- Outlines measured on a 2080 Ti at 2340x1080, frame ms (GPU ms) for 9 spinning teapots on a camera canvas: none 1.03
+  (0.30), hull 1.06 (0.34), lines 1.24 (0.54), sketch 1.36 (0.67). For 64: 1.06 (0.34), 1.10 (0.36), 1.60 (0.70), 1.74
+  (0.97). The picture takes 30 MB at that size, and each model 2 more draws. No phone has been measured.
+- `AnyLine` rules out most pixels with a few samples before the search, which takes 96; without it a sketch costs the
+  GPU half as much again. `_Skip` 0 turns it off, to compare.
+- In a fading mask a teapot with a hull takes 4 draws: the model's depth and the outline's, then both blended.
 - The looks have colours of their own for light and shade. A camera's light only makes those stronger, weaker or
   tinted, compared with `CameraLighting`'s defaults. In the scene's light they ignore its ambient.
 - `CanvasRenderer` can't show a teapot (no depth buffer), so the grid keeps to knots there.

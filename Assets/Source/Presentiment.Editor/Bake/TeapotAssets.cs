@@ -235,6 +235,7 @@ namespace Presentiment.EditorTools
             Make("Toon", "Presentiment/Look Toon", "Normal", "Occlusion");
             Make("Painted", "Presentiment/Look Painted", "PaintedNormal", "Strokes");
             Make("Stage", "Presentiment/Look Stage", null, "Ground");
+            Make("ModelLines", "Presentiment/Outline Model", null, null);
             Make("Hull", "Presentiment/Outline Hull", null, null);
             Make("Lines", "Hidden/Presentiment/Outline Lines", "Normal", null);
         }

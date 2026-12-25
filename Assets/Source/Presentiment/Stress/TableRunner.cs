@@ -38,9 +38,10 @@ namespace Presentiment
 
         public static TableRunner Instance { get; private set; }
 
-        // Both take effect at the next Configure. Camera-canvas tables only.
+        // These take effect at the next Configure. Camera-canvas tables only.
         public TableContent Content { get; set; }
-        public float Hull { get; set; } // width of the teapots' outline in screen heights; 0 for none
+        public Outline Outline { get; set; } // the teapots'
+        public float OutlineWidth { get; set; } = 0.003f; // in screen heights
         public bool ClipCells { get; set; } // keep each model inside its own cell
         public CellShape Shape { get; set; } // of the cell's plate, and of the clip if there is one
         public bool Dither { get; set; }     // fade by noise, so a frame and a badge fade with their cell
@@ -181,14 +182,18 @@ namespace Presentiment
         public Material ModelMaterial(int variant) => _materials[variant];
 
         // Puts one of the models in a cell.
-        public void Show(int variant, MeshFilter filter, MeshRenderer meshRenderer, View rttCell)
+        public void Show(int variant, MeshFilter filter, MeshRenderer meshRenderer, View rttCell, CellClip clip)
         {
             if (rttCell != null)
             {
                 var teapot = Content == TableContent.Teapot;
                 if (teapot)
-                    Teapots.LoadedHull = Teapots.InPicture(Hull,
+                {
+                    Teapots.LoadedOutline = Outline;
+                    Teapots.LoadedWidth = Teapots.InPicture(OutlineWidth,
                         ((RectTransform)rttCell.transform).rect.height * _canvasGo.GetComponent<Canvas>().scaleFactor);
+                }
+
                 rttCell.SetModel("Model", teapot ? Teapots.Address(variant) : ModelAddresses[variant], new ModelOptions
                 {
                     Orthographic = true,
@@ -205,7 +210,7 @@ namespace Presentiment
             if (Content == TableContent.Teapot)
             {
                 filter.sharedMesh = Teapots.Mesh;
-                meshRenderer.sharedMaterials = TeapotMaterials(variant);
+                DressTeapot(meshRenderer, variant, clip);
                 return;
             }
 
@@ -223,18 +228,26 @@ namespace Presentiment
 
         // As for the knots, and an outline too: its depth and the model's first, so that where they fade
         // neither shows through the other.
-        private Material[] TeapotMaterials(int look)
+        private void DressTeapot(MeshRenderer renderer, int look, CellClip clip)
         {
-            if (_mask.Mode == MaskMode.None && !ClipCells) return Teapots.Materials(look, Hull);
+            if (_mask.Mode == MaskMode.None && !ClipCells)
+            {
+                Teapots.Dress(renderer, look, Outline, OutlineWidth);
+                return;
+            }
+
+            var hull = Outline == Outline.Hull ? OutlineWidth : 0f;
             var materials = new List<Material>();
             if (_mask.Fades)
             {
                 materials.Add(_mask.Material(_depthMaterial));
-                if (Hull > 0f) materials.Add(_mask.Material(Teapots.Hull(Hull, true)));
+                if (hull > 0f) materials.Add(_mask.Material(Teapots.Hull(hull, true)));
             }
 
-            foreach (var material in Teapots.Materials(look, Hull)) materials.Add(_mask.Material(material));
-            return materials.ToArray();
+            foreach (var material in Teapots.Materials(look, hull)) materials.Add(_mask.Material(material));
+            renderer.sharedMaterials = materials.ToArray();
+            // Lines are one draw over the model, so nothing needs their depth. The cell has to clip them too.
+            Teapots.Draw(renderer, Outline, OutlineWidth, _mask.Material, lines => { if (clip != null) clip.Add(lines); });
         }
 
         private void Update()

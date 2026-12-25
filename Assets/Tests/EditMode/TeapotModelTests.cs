@@ -27,6 +27,8 @@ namespace Presentiment.Tests
                 var mask = go.GetComponent<ViewportMask>();
                 var hullDepth = mask.Material(Teapots.Hull(0.003f, true));
                 var hull = mask.Material(Teapots.Hull(0.003f));
+                var sketch = mask.Material(Teapots.Lines(0.003f, true));
+                Assert.IsTrue(sketch.IsKeywordEnabled("_MASKED"));
                 Assert.Greater(hullDepth.renderQueue, (int)RenderQueue.Transparent);
                 Assert.IsTrue(hull.IsKeywordEnabled("_MASKED"));
                 for (var look = 0; look < Teapots.Looks; look++)
@@ -35,6 +37,7 @@ namespace Presentiment.Tests
                     Assert.IsTrue(model.IsKeywordEnabled("_MASKED"), model.shader.name);
                     Assert.AreEqual((float)BlendMode.SrcAlpha, model.GetFloat("_SrcBlend"));
                     Assert.Greater(model.renderQueue, hullDepth.renderQueue);
+                    Assert.Greater(sketch.renderQueue, model.renderQueue);
                     Assert.GreaterOrEqual(hull.renderQueue, model.renderQueue);
                 }
             }

@@ -12,12 +12,14 @@ namespace Presentiment
             [CliArg("count", "Number of models")] int count = 9,
             [CliArg("animate", "Whether the models spin")] bool animate = true,
             [CliArg("content", "Knot, or Teapot: in each look in turn (CanvasRenderer still draws knots)")] string content = "Knot",
-            [CliArg("hull", "Teapot: width of a hull outline in screen heights, such as 0.003; 0 for none")] float hull = 0f)
+            [CliArg("outline", "Teapot: None, Hull, Lines or Sketch")] string outline = "None",
+            [CliArg("outline_width", "Teapot: in screen heights")] float outlineWidth = 0.003f)
         {
             if (!Enum.TryParse(approach, true, out Approach parsed) || !Enum.IsDefined(typeof(Approach), parsed))
                 throw new ArgumentException($"Unknown approach '{approach}'.");
             Runner.Content = Parse<GridContent>(content);
-            Runner.Hull = Hull(hull);
+            Runner.Outline = Parse<Outline>(outline);
+            Runner.OutlineWidth = Hull(outlineWidth);
             Runner.Configure(parsed, count, animate);
             return Describe();
         }
@@ -53,7 +55,8 @@ namespace Presentiment
             [CliArg("scroll_speed", "Auto-scroll in canvas units per second; 0 to hold still")] float scrollSpeed = 0f,
             [CliArg("softness", "Fade height of the Soft mask, in canvas units")] float softness = 80f,
             [CliArg("content", "Knot, Bust (a capsule much taller than its square cell, rocking) or Teapot (in each look)")] string content = "Knot",
-            [CliArg("hull", "Teapot: width of a hull outline in screen heights, such as 0.003; 0 for none")] float hull = 0f,
+            [CliArg("outline", "Teapot: None, Hull, Lines or Sketch")] string outline = "None",
+            [CliArg("outline_width", "Teapot: in screen heights")] float outlineWidth = 0.003f,
             [CliArg("cell_clip", "Keep each model inside its own cell")] bool cellClip = false,
             [CliArg("cell_shape", "Rect, or Circle for round portraits")] string cellShape = "Rect",
             [CliArg("frames", "A frame and a badge over each model")] bool frames = false,
@@ -63,7 +66,8 @@ namespace Presentiment
             Table.Shape = Parse<CellShape>(cellShape);
             Table.Frames = frames;
             Table.Content = Parse<TableContent>(content);
-            Table.Hull = Hull(hull);
+            Table.Outline = Parse<Outline>(outline);
+            Table.OutlineWidth = Hull(outlineWidth);
             Table.ClipCells = cellClip;
             Table.Configure(Parse<Approach>(approach), Parse<MaskMode>(mask), rows, animate, scrollSpeed, softness);
             return DescribeTable();
@@ -376,7 +380,8 @@ namespace Presentiment
                 ["approach"] = Table.Approach.ToString(),
                 ["mask"] = Table.Mask.ToString(),
                 ["content"] = Table.Content.ToString(),
-                ["hull"] = Table.Hull,
+                ["outline"] = Table.Outline.ToString(),
+                ["outline_width"] = Table.OutlineWidth,
                 ["cell_clip"] = Table.ClipCells,
                 ["cell_shape"] = Table.Shape.ToString(),
                 ["frames"] = Table.Frames,
@@ -399,7 +404,8 @@ namespace Presentiment
         {
             ["approach"] = Runner.Approach.ToString(),
             ["content"] = Runner.Content.ToString(),
-            ["hull"] = Runner.Hull,
+            ["outline"] = Runner.Outline.ToString(),
+            ["outline_width"] = Runner.OutlineWidth,
             ["count"] = Runner.Count,
             ["loaded"] = Runner.Loaded,
             ["animate"] = Runner.Animate,

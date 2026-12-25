@@ -15,6 +15,7 @@ namespace Presentiment
             public MeshFilter Filter;
             public MeshRenderer Renderer;
             public View View;
+            public CellClip Clip;
             public int Variant = -1;
         }
 
@@ -29,7 +30,7 @@ namespace Presentiment
                 var variant = (row * Columns + column) % table.Variants;
                 if (cell.Variant == variant) continue;
                 cell.Variant = variant;
-                table.Show(variant, cell.Filter, cell.Renderer, cell.View);
+                table.Show(variant, cell.Filter, cell.Renderer, cell.View, cell.Clip);
             }
         }
 
@@ -126,7 +127,7 @@ namespace Presentiment
                         table.OverlayMaterial, Color.white);
                 }
 
-                if (table.ClipCells && cell.Renderer != null) plate.AddComponent<CellClip>().Add(cell.Renderer);
+                if (table.ClipCells && cell.Renderer != null) (cell.Clip = plate.AddComponent<CellClip>()).Add(cell.Renderer);
             }
 
             return cells;
